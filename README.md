@@ -2,6 +2,9 @@
 
 FCU 11501 Financial Cloud Practice · Group 13
 
+**Final report:** [docs/final/README.md](docs/final/README.md) (12-item checklist with evidence) ·
+**Template guide:** [docs/final/TEMPLATE.md](docs/final/TEMPLATE.md)
+
 Train locally, publish the model to S3, score with AWS Lambda, and record each
 score in DynamoDB. The current dataset is **UCI 350: Default of Credit Card Clients**.
 The earlier synthetic loan dataset is no longer used by `make all`.
@@ -322,6 +325,8 @@ records from the synthetic-data MVP. Those historical artifacts and
 `reports/mvp_terminal.txt` are not evidence of the new UCI run. `data/generate_data.py`
 is retained as a legacy utility and is not part of the current pipeline.
 `python -m src.make_figures` regenerates charts for the current UCI outputs.
+`python -m src.kpi` writes the final-report KPIs to `reports/kpi.json`, and
+`python -m src.make_report_figures` redraws the final architecture and Sprint 4 burndown.
 
 GitHub Projects: https://github.com/users/chinglin-k/projects/2
 
@@ -330,6 +335,6 @@ GitHub Projects: https://github.com/users/chinglin-k/projects/2
 |---|---|---|
 | Product Owner | 高慶霖 (Kao Ching-Lin) | Backlog ordering, stakeholder comms, submission |
 | Scrum Master | 凃苙程 | Ceremonies, board hygiene, retro notes |
-| Data Engineer | 陳堃益 | Synthetic data, data layers, Athena |
+| Data Engineer | 陳堃益 | Data source, data layers, Athena |
 | ML Engineer | 林冠宇 | Training, validation, model registry |
 | Cloud / DevOps | 賴政豪 | Lambda, CI, IAM & audit trail |

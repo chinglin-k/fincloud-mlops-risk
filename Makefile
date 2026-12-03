@@ -1,4 +1,4 @@
-.PHONY: all data clean train drift fairness promote test demo
+.PHONY: all data clean train drift fairness promote kpi test demo
 all: data clean train drift fairness promote
 data:
 	python -m data.fetch_data
@@ -12,6 +12,8 @@ fairness:
 	python -m src.fairness
 promote:
 	python -m src.promote
+kpi:
+	python -m src.kpi
 test:
 	python -m pytest -q
 # Offline end-to-end demo: tests -> pipeline -> champion selection -> score -> officer review.
