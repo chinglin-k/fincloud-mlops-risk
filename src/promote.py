@@ -57,13 +57,14 @@ def decide(metrics, fairness, champion, models_dir=ROOT / "models", sample=None)
             "next_step": "Model risk owner triggers the deploy workflow; it deploys the champion and keeps rollback."}
 
 
-def main(models_dir=ROOT / "models", reports_dir=ROOT / "reports"):
+def main(models_dir=ROOT / "models", reports_dir=ROOT / "reports", incumbent=None):
     metrics = json.loads(Path(reports_dir, "metrics.json").read_text())
     fairness = json.loads(Path(reports_dir, "fairness.json").read_text())
     reg_path = Path(models_dir, "registry.json")
     registry = json.loads(reg_path.read_text())
     latest = registry[-1]
-    result = decide(metrics, fairness, latest.get("champion", "logistic"), models_dir)
+    # --incumbent replays the gate from a chosen champion (e.g. to demo the switch again).
+    result = decide(metrics, fairness, incumbent or latest.get("champion", "logistic"), models_dir)
     result["model_version"] = latest["version"]
     latest.update(champion=result["champion"], promotion=result,
                   status="champion_selected" if latest.get("status") != "rejected" else "rejected")
@@ -74,4 +75,7 @@ def main(models_dir=ROOT / "models", reports_dir=ROOT / "reports"):
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--incumbent", choices=["logistic", "gbm"], help="Evaluate as if this model were the champion")
+    main(incumbent=parser.parse_args().incumbent)
