@@ -88,5 +88,38 @@
       }
     },
     "status": "staging"
+  },
+  {
+    "version": "v20261203185129",
+    "champion": "logistic",
+    "metrics": {
+      "logistic": {
+        "auc": 0.7142,
+        "ks": 0.376
+      },
+      "gbm": {
+        "auc": 0.7773,
+        "ks": 0.4241
+      },
+      "dataset": "UCI 350",
+      "target": "default_next_month",
+      "split": "stratified random, seed 42, test 25%",
+      "n_train": 22500,
+      "n_test": 7500,
+      "gbm_json_max_absolute_error": 3.885780586188048e-16
+    },
+    "sha256": "d51b3f45cf4d",
+    "artifacts": {
+      "logistic": {
+        "key": "models/logistic_model.json",
+        "version": "v20261203185129"
+      },
+      "gbm": {
+        "key": "models/gbm_model.json",
+        "version": "v20261203185129-gbm",
+        "sha256": "d9a3c299dc9f"
+      }
+    },
+    "status": "staging"
   }
 ]

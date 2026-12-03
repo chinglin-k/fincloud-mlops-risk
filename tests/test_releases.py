@@ -126,7 +126,7 @@ class Functions:
         # Execute the actual ZIP's handler, using its published environment/model.
         sdk = ModuleType("boto3")
         sdk.client = lambda name: self.s3
-        sdk.resource = lambda name: SimpleNamespace(Table=lambda name: SimpleNamespace(put_item=lambda Item: self.audit.append(Item)))
+        sdk.resource = lambda name: SimpleNamespace(Table=lambda name: AuditTable(self.audit))
         scorer = ModuleType("score")
         with zipfile.ZipFile(io.BytesIO(cfg["zip"])) as archive:
             exec(archive.read("score.py"), scorer.__dict__)
@@ -135,6 +135,33 @@ class Functions:
                 exec(archive.read("lambda_function.py"), handler)
                 result = handler["handler"](json.loads(Payload), SimpleNamespace(function_version=version))
         return {"StatusCode": 200, "ExecutedVersion": version, "Payload": io.BytesIO(json.dumps(result).encode())}
+
+
+class AuditTable:
+    """In-memory DynamoDB table: put_item, get_item and a conditional review update."""
+    def __init__(self, items):
+        self.items = items
+
+    def put_item(self, Item):
+        self.items.append(Item)
+
+    def get_item(self, Key):
+        found = [i for i in self.items if i["request_id"] == Key["request_id"]]
+        return {"Item": deepcopy(found[-1])} if found else {}
+
+    def update_item(self, Key, UpdateExpression, ConditionExpression, ExpressionAttributeValues):
+        item = next(i for i in self.items if i["request_id"] == Key["request_id"])
+        values = ExpressionAttributeValues
+        if item.get("review_status") != values[":pending"]:
+            raise error("ConditionalCheckFailedException")
+        item.update(review_status=values[":done"], final_decision=values[":d"], officer_id=values[":o"],
+                    review_reason=values[":r"], review_outcome=values[":c"], reviewed_ts=values[":t"])
+
+
+def without_request_id(payload):
+    body = json.loads(payload["body"])
+    body.pop("request_id", None)
+    return body
 
 
 @pytest.fixture
@@ -163,7 +190,8 @@ def test_deploy_rollback_and_forward_restore_exact_code_and_model(system, monkey
     restored, result = r.rollback()
     assert restored == first
     assert functions.alias["FunctionVersion"] == first["lambda_version"]
-    assert result == first_result
+    # Each scoring call gets a fresh request_id for the officer review; all else must match.
+    assert without_request_id(result) == without_request_id(first_result)
     assert functions.audit[-1]["release_id"] == first["release_id"]
     r.rollback(sample, second["release_id"])
     assert functions.alias["FunctionVersion"] == second["lambda_version"]
@@ -249,7 +277,7 @@ def test_model_version_pin_survives_later_s3_overwrite(system):
     ref = first["model"]
     s3.put_object(Bucket=ref["bucket"], Key=ref["key"], Body=b'{"tampered":true}')
     r.verify(first)
-    assert r.smoke(first, sample) == result
+    assert without_request_id(r.smoke(first, sample)) == without_request_id(result)
     assert len(functions.audit) >= 3
 
 
@@ -321,3 +349,23 @@ def test_rollback_smoke_failure_preserves_active_release(system):
     with pytest.raises(ValueError, match="smoke test failed"):
         r.rollback()
     assert functions.alias["FunctionVersion"] == second["lambda_version"]
+
+
+def test_officer_confirms_recommendation_once_through_live_alias(system):
+    r, functions, s3, sample = system
+    r.deploy("gbm", sample)
+    scored = json.loads(functions.invoke(Qualifier="live", Payload=json.dumps(sample).encode())["Payload"].read())
+    body = json.loads(scored["body"])
+    assert body["review_status"] == "PENDING_OFFICER_REVIEW" and body["final_decision"] is None
+    assert body["explanation_method"] == "tree_shap" and len(body["factor_contributions"]) == 3
+    audit = next(i for i in functions.audit if i["request_id"] == body["request_id"])
+    assert audit["review_status"] == "PENDING_OFFICER_REVIEW"
+    review = {"action": "review", "request_id": body["request_id"], "officer_id": "officer-7",
+              "final_decision": "DECLINE", "reason": "three consecutive late payments"}
+    done = json.loads(functions.invoke(Qualifier="live", Payload=json.dumps(review).encode())["Payload"].read())
+    assert done["statusCode"] == 200
+    assert audit["final_decision"] == "DECLINE" and audit["officer_id"] == "officer-7"
+    again = json.loads(functions.invoke(Qualifier="live", Payload=json.dumps(review).encode())["Payload"].read())
+    assert again["statusCode"] == 409
+    unknown = json.loads(functions.invoke(Qualifier="live", Payload=json.dumps({**review, "request_id": "nope"}).encode())["Payload"].read())
+    assert unknown["statusCode"] == 404
