@@ -121,5 +121,81 @@
       }
     },
     "status": "staging"
+  },
+  {
+    "version": "v20261203185839",
+    "champion": "gbm",
+    "metrics": {
+      "logistic": {
+        "auc": 0.7142,
+        "ks": 0.376
+      },
+      "gbm": {
+        "auc": 0.7773,
+        "ks": 0.4241
+      },
+      "dataset": "UCI 350",
+      "target": "default_next_month",
+      "split": "stratified random, seed 42, test 25%",
+      "n_train": 22500,
+      "n_test": 7500,
+      "gbm_json_max_absolute_error": 3.885780586188048e-16
+    },
+    "sha256": "2a56e39ef74b",
+    "artifacts": {
+      "logistic": {
+        "key": "models/logistic_model.json",
+        "version": "v20261203185839"
+      },
+      "gbm": {
+        "key": "models/gbm_model.json",
+        "version": "v20261203185839-gbm",
+        "sha256": "663ce8276745"
+      }
+    },
+    "status": "champion_selected",
+    "promotion": {
+      "previous_champion": "logistic",
+      "challenger": "gbm",
+      "promoted": true,
+      "champion": "gbm",
+      "gates": [
+        {
+          "gate": "auc_uplift",
+          "value": 0.0631,
+          "required": ">= 0.01",
+          "passed": true
+        },
+        {
+          "gate": "ks_not_lower",
+          "value": 0.0481,
+          "required": ">= 0",
+          "passed": true
+        },
+        {
+          "gate": "fairness_non_regression",
+          "value": "none",
+          "required": "no gap more than 0.01 above champion",
+          "passed": true
+        },
+        {
+          "gate": "per_case_explanation",
+          "value": 3,
+          "required": ">= 1 factor",
+          "passed": true
+        },
+        {
+          "gate": "json_export_parity",
+          "value": 3.885780586188048e-16,
+          "required": "<= 1e-12",
+          "passed": true
+        }
+      ],
+      "requires_sign_off": [
+        "age_band.approve_recommendation_rate"
+      ],
+      "next_step": "Model risk owner triggers the deploy workflow; it deploys the champion and keeps rollback.",
+      "model_version": "v20261203185839"
+    }
   }
 ]

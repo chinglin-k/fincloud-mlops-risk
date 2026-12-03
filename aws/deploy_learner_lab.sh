@@ -9,10 +9,14 @@ set -euo pipefail
 export AWS_PAGER=""
 MODEL_TYPE=${1:-logistic}
 case "$MODEL_TYPE" in
-  logistic|gbm) ;;
-  *) echo "Usage: bash aws/deploy_learner_lab.sh [logistic|gbm]" >&2; exit 2 ;;
+  logistic|gbm|champion) ;;
+  *) echo "Usage: bash aws/deploy_learner_lab.sh [logistic|gbm|champion]" >&2; exit 2 ;;
 esac
-MODEL_KEY=models/${MODEL_TYPE}_model.json
+if [ "$MODEL_TYPE" = champion ]; then
+  MODEL_KEY=models/$(python -c "from aws.release import champion; print(champion())")_model.json
+else
+  MODEL_KEY=models/${MODEL_TYPE}_model.json
+fi
 [ -f "$MODEL_KEY" ] || { echo "Missing $MODEL_KEY; run make train first" >&2; exit 1; }
 REGION=us-east-1
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text)

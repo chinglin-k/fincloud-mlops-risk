@@ -1,6 +1,6 @@
 {
   "model_type": "logistic",
-  "version": "v20261203185129",
+  "version": "v20261203185839",
   "dataset": "UCI 350",
   "target": "default_next_month",
   "features": [

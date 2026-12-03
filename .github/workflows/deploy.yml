@@ -1,0 +1,70 @@
+# One-click deployment to AWS Learner Lab after the model owner reviews the gates.
+# Learner Lab credentials expire with each lab session: before running, copy the
+# three values from "AWS Details" into the repository secrets
+# AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY and AWS_SESSION_TOKEN.
+name: deploy
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Model to deploy (champion = chosen by the promotion gate)"
+        type: choice
+        options: [champion, logistic, gbm]
+        default: champion
+      mode:
+        description: "full = S3 layers + Athena + DynamoDB + release; model-only = release only"
+        type: choice
+        options: [model-only, full]
+        default: model-only
+      accept_fairness_sign_off:
+        description: "I (model risk owner) reviewed reports/promotion.json and accept any listed fairness alerts"
+        type: boolean
+        default: false
+concurrency: {group: learner-lab-deploy, cancel-in-progress: false}
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_SESSION_TOKEN: ${{ secrets.AWS_SESSION_TOKEN }}
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_REGION: us-east-1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -r requirements.txt
+      - name: Automated tests
+        run: python -m pytest -q
+      - name: Train and select champion
+        run: make all
+      - name: Human sign-off check
+        env:
+          ACCEPTED: ${{ inputs.accept_fairness_sign_off }}
+        run: |
+          python - <<'PY'
+          import json, os
+          p = json.load(open("reports/promotion.json"))
+          print(json.dumps(p, indent=2))
+          if p["requires_sign_off"] and os.environ["ACCEPTED"] != "true":
+              raise SystemExit(f"Fairness alerts need model risk owner sign-off: {p['requires_sign_off']}")
+          PY
+      - name: Deploy
+        run: |
+          aws sts get-caller-identity --query Arn --output text
+          if [ "${{ inputs.mode }}" = full ]; then
+            bash aws/deploy_learner_lab.sh "${{ inputs.model }}"
+          else
+            python -m aws.release deploy --model "${{ inputs.model }}"
+          fi
+          python -m aws.release status
+      - name: Collect cloud evidence
+        run: python -m aws.collect_evidence
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deployment-evidence
+          path: |
+            docs/final/evidence/
+            reports/*.json
+            /tmp/out.json
