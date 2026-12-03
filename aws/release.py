@@ -20,6 +20,8 @@ import boto3
 from botocore.exceptions import BotoCoreError, ClientError
 
 ROOT = Path(__file__).resolve().parents[1]
+RECOMMENDATIONS = {"RECOMMEND_APPROVE", "RECOMMEND_STANDARD_REVIEW", "RECOMMEND_ENHANCED_REVIEW"}
+LEGACY_DECISIONS = {"AUTO_APPROVE", "MANUAL_REVIEW", "MANUAL_REVIEW_HIGH_RISK"}
 
 
 def digest(data):
@@ -161,8 +163,12 @@ class Releases:
             raise ValueError("Smoke test returned an invalid probability")
         if sample == record["smoke_sample"] and any(body.get(k) != v for k, v in record["expected_prediction"].items()):
             raise ValueError("Smoke test prediction does not match the saved local prediction")
-        if body.get("decision") not in {"AUTO_APPROVE", "MANUAL_REVIEW", "MANUAL_REVIEW_HIGH_RISK"}:
-            raise ValueError("Smoke test returned an invalid decision")
+        # Current releases return a recommendation pending officer review; releases
+        # created before the human-in-the-loop change returned a legacy "decision".
+        if body.get("recommendation") not in RECOMMENDATIONS and body.get("decision") not in LEGACY_DECISIONS:
+            raise ValueError("Smoke test returned an invalid recommendation")
+        if "recommendation" in body and body.get("final_decision") is not None:
+            raise ValueError("Scoring must not return a final decision before officer review")
         if not record.get("legacy") and (body.get("release_id") != record["release_id"] or body.get("model_type") != record["model_type"]):
             raise ValueError("Smoke test returned an unexpected release or model type")
         return payload
@@ -213,7 +219,9 @@ class Releases:
                 "function": self.function, "alias": self.alias,
                 "model_type": model_data.get("model_type", "logistic"), "model_version": model_data["version"],
                 "model": model, "code_sha256": code_hash, "legacy": legacy, "smoke_sample": sample,
-                "expected_prediction": {"pd": prediction["pd"], "decision": prediction["decision"]}}
+                # Legacy (adopted) code may predate the recommendation field.
+                "expected_prediction": {"pd": prediction["pd"]} if legacy else
+                                       {"pd": prediction["pd"], "recommendation": prediction["recommendation"]}}
 
     def publish(self, record, expected_code):
         self.wait()

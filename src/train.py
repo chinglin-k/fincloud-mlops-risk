@@ -47,7 +47,8 @@ def train(curated="data/curated/features.csv", out="models", seed=42):
         "model_type": "logistic", "version": version, "dataset": "UCI 350", "target": TARGET, "features": MODEL_FEATURES, "log_features": [],
         "scaler_mean": sc.mean_.tolist(), "scaler_scale": sc.scale_.tolist(),
         "coef": lr.coef_[0].tolist(), "intercept": float(lr.intercept_[0]),
-        "thresholds": {"auto_approve_below": 0.10, "manual_review_below": 0.35},
+        # Recommendation bands only; a credit officer makes every final decision.
+        "thresholds": {"recommend_approve_below": 0.10, "enhanced_review_from": 0.35},
     }
     gbm_artifact = export_gbm(gbm, MODEL_FEATURES, version + "-gbm", artifact["thresholds"])
     # Gate the internal-format exporter on the entire held-out set before writing.

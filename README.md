@@ -114,13 +114,38 @@ tree representation and checks every held-out prediction against sklearn;
 export fails if the maximum absolute error exceeds 1e-12. Categorical trees
 are not supported. This exporter follows sklearn's numeric predictor:
 https://github.com/scikit-learn/scikit-learn/blob/main/sklearn/ensemble/_hist_gradient_boosting/_predictor.pyx
-All 19 feature names from the sample request are required. `top_factors` are the
-three largest absolute standardized coefficient contributions for logistic.
-GBM returns an empty `top_factors` list because individual feature attribution
-is not implemented; its result includes `model_type: "gbm"`.
-Demo decision thresholds remain PD < 0.10 = AUTO_APPROVE, PD < 0.35 = MANUAL_REVIEW,
-otherwise MANUAL_REVIEW_HIGH_RISK; these thresholds have not been calibrated
-for production credit decisions. Every successful score, including deployment smoke tests, writes a DynamoDB audit record.
+All 19 feature names from the sample request are required.
+
+**Human-in-the-loop.** The model returns a *recommendation*, never a credit decision.
+PD < 0.10 = `RECOMMEND_APPROVE`, PD < 0.35 = `RECOMMEND_STANDARD_REVIEW`, otherwise
+`RECOMMEND_ENHANCED_REVIEW`. Every result has `review_status: PENDING_OFFICER_REVIEW`
+and `final_decision: null` until a credit officer confirms or overrides it. These
+bands are demo settings and have not been calibrated for production credit decisions.
+Every successful score, including deployment smoke tests, writes a DynamoDB audit record.
+
+**Per-application explanations.** `top_factors` and `factor_contributions` are local
+attributions computed for each application, not a global feature ranking:
+
+- logistic: exact linear SHAP values, `coef * (x - mean) / scale`, in log-odds;
+- GBM: exact path-dependent TreeSHAP (Lundberg, Erion & Lee, 2018,
+  https://arxiv.org/abs/1802.03888), using the training sample count of every
+  tree node (GBM JSON format 2). Tests check the result against brute-force
+  Shapley values and check that contributions add up to the model's log-odds.
+
+Each contribution lists the feature, the applicant's value, the signed log-odds
+effect, and whether it increases or decreases risk. A GBM artifact in the older
+format 1 still scores but returns no factors rather than inventing them.
+
+**Officer review.** Send the `request_id` returned by scoring back to the same
+function. The update is conditional, so a case can be decided only once (HTTP 409
+afterwards). `final_decision` is `APPROVE`, `DECLINE` or `REQUEST_MORE_INFO`.
+
+```bash
+aws lambda invoke --function-name risk-score --qualifier live --region us-east-1 \
+  --cli-binary-format raw-in-base64-out --no-cli-pager /tmp/review.json \
+  --payload '{"action":"review","request_id":"<id from scoring>","officer_id":"officer-01","final_decision":"DECLINE","reason":"recent late payments"}'
+```
+
 The deployment provides direct Lambda invocation; no HTTP endpoint is configured.
 
 CloudShell can run the same training/deployment commands after installing requirements.
