@@ -5,6 +5,8 @@
 # In CloudShell run `python3 -m pip install -q numpy pandas scikit-learn && make all` first;
 # `pip install --user` fails inside the CloudShell virtualenv.
 set -euo pipefail
+# Print AWS CLI responses directly so deployment never pauses in a pager.
+export AWS_PAGER=""
 REGION=us-east-1
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
 BUCKET=fincloud-mlops-risk-${ACCOUNT}
