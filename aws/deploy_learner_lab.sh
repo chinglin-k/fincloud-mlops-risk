@@ -7,6 +7,13 @@
 set -euo pipefail
 # Print AWS CLI responses directly so deployment never pauses in a pager.
 export AWS_PAGER=""
+MODEL_TYPE=${1:-logistic}
+case "$MODEL_TYPE" in
+  logistic|gbm) ;;
+  *) echo "Usage: bash aws/deploy_learner_lab.sh [logistic|gbm]" >&2; exit 2 ;;
+esac
+MODEL_KEY=models/${MODEL_TYPE}_model.json
+[ -f "$MODEL_KEY" ] || { echo "Missing $MODEL_KEY; run make train first" >&2; exit 1; }
 REGION=us-east-1
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
 BUCKET=fincloud-mlops-risk-${ACCOUNT}
@@ -23,6 +30,7 @@ aws s3 cp data/raw/uci_credit_card.csv          s3://$BUCKET/raw/applications/uc
 aws s3 cp data/processed/applications.csv    s3://$BUCKET/processed/applications/applications.csv
 aws s3 cp data/curated/features.csv          s3://$BUCKET/curated/features/features.csv
 aws s3 cp models/logistic_model.json         s3://$BUCKET/models/logistic_model.json
+aws s3 cp "$MODEL_KEY"                    "s3://$BUCKET/$MODEL_KEY"
 aws s3 cp models/registry.json               s3://$BUCKET/models/registry.json
 
 # (3) Athena database, table, query
@@ -55,11 +63,20 @@ aws dynamodb wait table-exists --table-name risk_score_audit --region $REGION
 
 # (5) Lambda scoring service (LabRole)
 rm -f /tmp/fn.zip && (cd src && zip -q /tmp/fn.zip lambda_function.py score.py)
-aws lambda create-function --function-name risk-score --runtime python3.12 --handler lambda_function.handler \
-  --role "$ROLE_ARN" --zip-file fileb:///tmp/fn.zip --timeout 10 --region $REGION \
-  --environment "Variables={MODEL_BUCKET=$BUCKET,AUDIT_TABLE=risk_score_audit}" || \
-aws lambda update-function-code --function-name risk-score --zip-file fileb:///tmp/fn.zip --region $REGION
+if aws lambda get-function --function-name risk-score --region $REGION > /dev/null 2>&1; then
+  aws lambda wait function-updated-v2 --function-name risk-score --region $REGION
+  aws lambda update-function-code --function-name risk-score --zip-file fileb:///tmp/fn.zip --region $REGION
+  aws lambda wait function-updated-v2 --function-name risk-score --region $REGION
+  # Existing functions must also switch MODEL_KEY, or they keep the old model.
+  aws lambda update-function-configuration --function-name risk-score --region $REGION \
+    --environment "Variables={MODEL_BUCKET=$BUCKET,MODEL_KEY=$MODEL_KEY,AUDIT_TABLE=risk_score_audit}"
+else
+  aws lambda create-function --function-name risk-score --runtime python3.12 --handler lambda_function.handler \
+    --role "$ROLE_ARN" --zip-file fileb:///tmp/fn.zip --timeout 10 --region $REGION \
+    --environment "Variables={MODEL_BUCKET=$BUCKET,MODEL_KEY=$MODEL_KEY,AUDIT_TABLE=risk_score_audit}"
+fi
 aws lambda wait function-active-v2 --function-name risk-score --region $REGION
 aws lambda wait function-updated-v2 --function-name risk-score --region $REGION
+echo "Scoring with $MODEL_TYPE ($MODEL_KEY)"
 aws lambda invoke --function-name risk-score --cli-binary-format raw-in-base64-out \
   --payload file://aws/sample_request.json /tmp/out.json --region $REGION && cat /tmp/out.json

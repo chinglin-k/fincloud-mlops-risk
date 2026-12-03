@@ -11,5 +11,6 @@
   "target": "default_next_month",
   "split": "stratified random, seed 42, test 25%",
   "n_train": 22500,
-  "n_test": 7500
+  "n_test": 7500,
+  "gbm_json_max_absolute_error": 1.1102230246251565e-16
 }

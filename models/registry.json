@@ -55,5 +55,38 @@
     },
     "sha256": "a502bc5f8bb9",
     "status": "staging"
+  },
+  {
+    "version": "v20261203060827",
+    "champion": "logistic",
+    "metrics": {
+      "logistic": {
+        "auc": 0.7142,
+        "ks": 0.376
+      },
+      "gbm": {
+        "auc": 0.7773,
+        "ks": 0.4241
+      },
+      "dataset": "UCI 350",
+      "target": "default_next_month",
+      "split": "stratified random, seed 42, test 25%",
+      "n_train": 22500,
+      "n_test": 7500,
+      "gbm_json_max_absolute_error": 1.1102230246251565e-16
+    },
+    "sha256": "3bc3a7aacd6b",
+    "artifacts": {
+      "logistic": {
+        "key": "models/logistic_model.json",
+        "version": "v20261203060827"
+      },
+      "gbm": {
+        "key": "models/gbm_model.json",
+        "version": "v20261203060827-gbm",
+        "sha256": "9c1f790dfcb2"
+      }
+    },
+    "status": "staging"
   }
 ]

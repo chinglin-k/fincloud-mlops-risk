@@ -40,3 +40,30 @@ def test_exported_score_matches_training_predictions():
     expected = lr.predict_proba(scaler.transform(x))[:, 1]
     actual = [score(model, row)["pd"] for row in frame.to_dict("records")]
     assert np.allclose(actual, expected, atol=0.00005)
+
+
+def test_gbm_json_matches_sklearn_and_split_boundaries():
+    import json
+    import numpy as np
+    from sklearn.ensemble import HistGradientBoostingClassifier
+    from src.export_gbm import export_gbm
+    from src.score import probability
+    rng = np.random.default_rng(8)
+    x = rng.normal(size=(300, 3))
+    y = ((x[:, 0] * x[:, 1] + x[:, 2]) > 0).astype(int)
+    estimator = HistGradientBoostingClassifier(max_iter=20, max_depth=3, random_state=42).fit(x, y)
+    artifact = json.loads(json.dumps(export_gbm(estimator, ["a", "b", "c"], "test-gbm", M["thresholds"])))
+    probes = list(rng.normal(size=(100, 3)))
+    for tree in artifact["trees"]:
+        for node in tree:
+            if not node["leaf"]:
+                for value in [node["threshold"], np.nextafter(node["threshold"], np.inf)]:
+                    point = np.zeros(3)
+                    point[node["feature"]] = value
+                    probes.append(point)
+    expected = estimator.predict_proba(np.array(probes))[:, 1]
+    actual = [probability(artifact, dict(zip(artifact["features"], point)))[0] for point in probes]
+    assert np.allclose(actual, expected, atol=1e-12, rtol=0)
+    result = score(artifact, {"a": 0, "b": 0, "c": 0})
+    assert result["model_type"] == "gbm"
+    assert result["top_factors"] == []
