@@ -1,12 +1,15 @@
 {
   "logistic": {
-    "auc": 0.7638,
-    "ks": 0.397
+    "auc": 0.7142,
+    "ks": 0.376
   },
   "gbm": {
-    "auc": 0.7411,
-    "ks": 0.3686
+    "auc": 0.7773,
+    "ks": 0.4241
   },
-  "n_train": 7500,
-  "n_test": 2500
+  "dataset": "UCI 350",
+  "target": "default_next_month",
+  "split": "stratified random, seed 42, test 25%",
+  "n_train": 22500,
+  "n_test": 7500
 }

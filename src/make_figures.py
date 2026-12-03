@@ -20,24 +20,23 @@ cur = pd.read_csv("data/curated/features.csv"); n = len(cur)
 def save(fig, name):
     fig.tight_layout(); fig.savefig(out + name, dpi=160); plt.close(fig)
 
-# insight 1
-cur["dr_bin"] = pd.cut(cur["debt_ratio"], [0, .1, .2, .3, .4, .5, 1.5], labels=["<10%", "10-20%", "20-30%", "30-40%", "40-50%", ">50%"])
-g = cur.groupby("dr_bin", observed=True)["default_12m"].mean() * 100
+# UCI credit limit and September repayment status (no invented income/debt ratio).
+cur["limit_bin"] = pd.cut(cur["limit_bal"], [0, 50000, 100000, 200000, 500000, float("inf")], labels=["<=50k", "50-100k", "100-200k", "200-500k", ">500k"])
+g = cur.groupby("limit_bin", observed=True)["default_next_month"].mean() * 100
 fig, ax = plt.subplots(figsize=(6, 3.4)); ax.bar(g.index.astype(str), g.values, color=C1)
-ax.set_title(f"圖1 負債比分組之 12 個月違約率（n={n:,}）"); ax.set_ylabel("違約率（%）"); ax.set_xlabel("負債比")
-for i, v in enumerate(g.values): ax.text(i, v + .5, f"{v:.0f}", ha="center", fontsize=8)
-save(fig, "fig1_debt_ratio.png")
-# insight 2
-g2 = cur.assign(l=cur["late_payments_12m"].clip(upper=3)).groupby("l")["default_12m"].agg(["mean", "size"])
-fig, ax = plt.subplots(figsize=(6, 3.4)); ax.bar(["0", "1", "2", "3+"], g2["mean"] * 100, color=C2)
-ax.set_title(f"圖2 近 12 個月遲繳次數與違約率（n={n:,}）"); ax.set_ylabel("違約率（%）"); ax.set_xlabel("遲繳次數")
-for i, (m, s) in enumerate(g2.values): ax.text(i, m * 100 + .5, f"n={int(s)}", ha="center", fontsize=8)
-save(fig, "fig2_late_payments.png")
+ax.set_title(f"UCI 350: default next month by credit limit (n={n:,})")
+ax.set_ylabel("Default rate (%)"); ax.set_xlabel("Credit limit (TWD)")
+save(fig, "fig1_credit_limit.png")
+g = cur.groupby("pay_0")["default_next_month"].mean() * 100
+fig, ax = plt.subplots(figsize=(6, 3.4)); ax.bar(g.index.astype(str), g.values, color=C2)
+ax.set_title("Default next month by September repayment status")
+ax.set_ylabel("Default rate (%)"); ax.set_xlabel("PAY_0 (original UCI codes)")
+save(fig, "fig2_repayment_status.png")
 # insight 3: drift
 d = json.load(open("reports/drift.json"))["psi"]
 fig, ax = plt.subplots(figsize=(6, 3.4)); ks = list(d); vs = [d[k] for k in ks]
 ax.barh(ks, vs, color=[("#c0392b" if v > .25 else C3) for v in vs]); ax.axvline(.25, ls="--", c="gray"); ax.axvline(.1, ls=":", c="gray")
-ax.set_title("圖3 2026Q1 模擬資料 vs 訓練資料 PSI（n=3,000 vs 10,000）"); ax.set_xlabel("PSI（>0.25 告警）")
+ax.set_title("UCI random reference/comparison PSI (not temporal drift)"); ax.set_xlabel("PSI（>0.25 告警）")
 save(fig, "fig3_drift_psi.png")
 # ROC
 y, plr, pgb = np.load("reports/test_scores.npy"); m = json.load(open("reports/metrics.json"))

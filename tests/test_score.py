@@ -12,3 +12,31 @@ def test_high_risk_goes_to_human():
 
 def test_low_risk_auto():
     assert score(M, {"debt_ratio": 0.1})["decision"] == "AUTO_APPROVE"
+
+
+def test_missing_and_nonfinite_features_rejected():
+    import pytest
+    for app in [{}, {"debt_ratio": None}, {"debt_ratio": float("nan")}]:
+        with pytest.raises(ValueError):
+            score(M, app)
+
+
+def test_exported_score_matches_training_predictions():
+    import numpy as np
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.preprocessing import StandardScaler
+    from src.clean import FEATURES, TARGET
+    from src.train import prep
+    import pandas as pd
+    rng = np.random.default_rng(42)
+    frame = pd.DataFrame(rng.normal(size=(100, len(FEATURES))), columns=FEATURES)
+    frame[TARGET] = (frame["pay_0"] > 0).astype(int)
+    x = prep(frame)
+    scaler = StandardScaler().fit(x)
+    lr = LogisticRegression().fit(scaler.transform(x), frame[TARGET])
+    model = {**M, "features": FEATURES, "log_features": [], "coef": lr.coef_[0].tolist(),
+             "intercept": float(lr.intercept_[0]), "scaler_mean": scaler.mean_.tolist(),
+             "scaler_scale": scaler.scale_.tolist()}
+    expected = lr.predict_proba(scaler.transform(x))[:, 1]
+    actual = [score(model, row)["pd"] for row in frame.to_dict("records")]
+    assert np.allclose(actual, expected, atol=0.00005)

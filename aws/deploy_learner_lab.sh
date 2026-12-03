@@ -2,7 +2,7 @@
 # Learner Lab (us-east-1) end-to-end slice: S3 (private, encrypted) -> Athena -> Lambda scoring -> DynamoDB audit
 # Prereq: Start Lab, then either open CloudShell (uses LabRole, no keys needed) or paste AWS CLI
 #         credentials into ~/.aws/credentials locally (NEVER commit them).
-# In CloudShell run `python3 -m pip install -q numpy pandas scikit-learn && make all` first;
+# In CloudShell run `python3 -m pip install -r requirements.txt && make all` first;
 # `pip install --user` fails inside the CloudShell virtualenv.
 set -euo pipefail
 # Print AWS CLI responses directly so deployment never pauses in a pager.
@@ -19,7 +19,7 @@ aws s3api put-bucket-encryption --bucket "$BUCKET" --server-side-encryption-conf
 aws s3api put-bucket-versioning --bucket "$BUCKET" --versioning-configuration Status=Enabled
 
 # (2) layered upload: raw (read-only) -> processed -> curated; model artifacts
-aws s3 cp data/raw/applications.csv          s3://$BUCKET/raw/applications/applications.csv
+aws s3 cp data/raw/uci_credit_card.csv          s3://$BUCKET/raw/applications/uci_credit_card.csv
 aws s3 cp data/processed/applications.csv    s3://$BUCKET/processed/applications/applications.csv
 aws s3 cp data/curated/features.csv          s3://$BUCKET/curated/features/features.csv
 aws s3 cp models/logistic_model.json         s3://$BUCKET/models/logistic_model.json
@@ -30,13 +30,28 @@ aws s3 mb s3://$BUCKET-athena-results --region $REGION || true
 sed "s/__BUCKET__/$BUCKET/g" aws/athena/create_tables.sql > /tmp/ddl.sql
 while IFS= read -r -d ';' q; do
   [ -z "$(echo "$q" | tr -d '[:space:]')" ] && continue
-  aws athena start-query-execution --query-string "$q" --result-configuration OutputLocation=s3://$BUCKET-athena-results/ --region $REGION
-  sleep 3
+  QUERY_ID=$(aws athena start-query-execution --query-string "$q" --result-configuration OutputLocation=s3://$BUCKET-athena-results/ --region $REGION --query QueryExecutionId --output text)
+  # Schema migration must finish before the next DDL/query starts.
+  QUERY_STATE=QUEUED
+  for attempt in {1..60}; do
+    QUERY_STATE=$(aws athena get-query-execution --query-execution-id "$QUERY_ID" --region $REGION --query QueryExecution.Status.State --output text)
+    case "$QUERY_STATE" in
+      SUCCEEDED) break ;;
+      FAILED|CANCELLED)
+        aws athena get-query-execution --query-execution-id "$QUERY_ID" --region $REGION
+        exit 1 ;;
+    esac
+    sleep 2
+  done
+  [ "$QUERY_STATE" = SUCCEEDED ] || { echo "Athena query timed out: $QUERY_ID" >&2; exit 1; }
 done < /tmp/ddl.sql
 
 # (4) DynamoDB audit table (every score is logged)
 aws dynamodb create-table --table-name risk_score_audit --attribute-definitions AttributeName=request_id,AttributeType=S \
   --key-schema AttributeName=request_id,KeyType=HASH --billing-mode PAY_PER_REQUEST --region $REGION || true
+
+# Wait until the audit table can accept scoring records.
+aws dynamodb wait table-exists --table-name risk_score_audit --region $REGION
 
 # (5) Lambda scoring service (LabRole)
 rm -f /tmp/fn.zip && (cd src && zip -q /tmp/fn.zip lambda_function.py score.py)
@@ -44,6 +59,7 @@ aws lambda create-function --function-name risk-score --runtime python3.12 --han
   --role "$ROLE_ARN" --zip-file fileb:///tmp/fn.zip --timeout 10 --region $REGION \
   --environment "Variables={MODEL_BUCKET=$BUCKET,AUDIT_TABLE=risk_score_audit}" || \
 aws lambda update-function-code --function-name risk-score --zip-file fileb:///tmp/fn.zip --region $REGION
-sleep 5
+aws lambda wait function-active-v2 --function-name risk-score --region $REGION
+aws lambda wait function-updated-v2 --function-name risk-score --region $REGION
 aws lambda invoke --function-name risk-score --cli-binary-format raw-in-base64-out \
   --payload file://aws/sample_request.json /tmp/out.json --region $REGION && cat /tmp/out.json

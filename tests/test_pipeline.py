@@ -1,22 +1,34 @@
-import sys, pathlib
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-from data.generate_data import generate
-from src.clean import to_processed, to_curated, SENSITIVE
-from src.monitor import psi
 import numpy as np
+import pandas as pd
+import pytest
+from src.clean import to_processed, to_curated, FEATURES, SENSITIVE, TARGET
+from src.monitor import psi
 
 
-def test_no_sensitive_in_curated():
-    cur, fair = to_curated(to_processed(generate(500, 1)))
-    assert not set(SENSITIVE) & set(cur.columns)
-    assert "customer_id" not in cur.columns
+def records():
+    row = {f"X{i}": i for i in range(1, 24)}
+    row.update(ID=1, Y=1, X6=-2, X12=-100)
+    return pd.DataFrame([row, row])
 
 
-def test_cleaning_fixes_quality():
-    proc = to_processed(generate(2000, 2))
-    assert proc.duplicated().sum() == 0
-    assert proc["annual_income"].isna().sum() == 0
-    assert proc["debt_ratio"].max() <= 1.5
+def test_uci_mapping_and_sensitive_separation():
+    proc = to_processed(records())
+    cur, fair = to_curated(proc)
+    assert len(cur) == 1
+    assert cur["pay_0"].iloc[0] == -2
+    assert cur["bill_amt1"].iloc[0] == -100
+    assert cur[TARGET].iloc[0] == 1
+    assert len(FEATURES) == 19
+    assert not set(SENSITIVE + ["customer_id"]) & set(cur.columns)
+    assert set(SENSITIVE).issubset(fair.columns)
+    assert cur["customer_token"].equals(fair["customer_token"])
+
+
+def test_invalid_uci_data_rejected():
+    df = records().iloc[:1].copy()
+    df.loc[0, "Y"] = 2
+    with pytest.raises(ValueError):
+        to_processed(df)
 
 
 def test_psi_detects_drift():

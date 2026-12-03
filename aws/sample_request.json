@@ -1,3 +1,21 @@
-{"annual_income": 620000, "employment_years": 4, "debt_ratio": 0.42, "credit_utilization": 0.71,
- "late_payments_12m": 2, "inquiries_6m": 3, "num_credit_lines": 6, "loan_amount": 300000,
- "loan_term_months": 60, "annual_income_missing": 0, "debt_ratio_missing": 0}
+{
+  "limit_bal": 20000,
+  "pay_0": 2,
+  "pay_2": 2,
+  "pay_3": 2,
+  "pay_4": 2,
+  "pay_5": 2,
+  "pay_6": 2,
+  "bill_amt1": 18000,
+  "bill_amt2": 18000,
+  "bill_amt3": 18000,
+  "bill_amt4": 18000,
+  "bill_amt5": 18000,
+  "bill_amt6": 18000,
+  "pay_amt1": 2,
+  "pay_amt2": 2,
+  "pay_amt3": 2,
+  "pay_amt4": 2,
+  "pay_amt5": 2,
+  "pay_amt6": 2
+}

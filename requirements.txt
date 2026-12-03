@@ -4,3 +4,5 @@ scikit-learn>=1.4
 matplotlib>=3.8
 pytest>=8.0
 boto3>=1.34
+
+ucimlrepo>=0.0.7

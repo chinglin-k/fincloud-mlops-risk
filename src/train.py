@@ -11,7 +11,7 @@ from sklearn.metrics import roc_auc_score, roc_curve
 from sklearn.model_selection import train_test_split
 from src.clean import FEATURES, TARGET
 
-MODEL_FEATURES = FEATURES + ["annual_income_missing", "debt_ratio_missing"]
+MODEL_FEATURES = FEATURES
 
 
 def ks_stat(y, p):
@@ -21,8 +21,6 @@ def ks_stat(y, p):
 
 def prep(df):
     X = df[MODEL_FEATURES].astype(float).copy()
-    X["annual_income"] = np.log(X["annual_income"])
-    X["loan_amount"] = np.log(X["loan_amount"])
     return X
 
 
@@ -38,12 +36,13 @@ def train(curated="data/curated/features.csv", out="models", seed=42):
     res = {
         "logistic": {"auc": round(roc_auc_score(yte, p_lr), 4), "ks": round(ks_stat(yte, p_lr), 4)},
         "gbm": {"auc": round(roc_auc_score(yte, p_gb), 4), "ks": round(ks_stat(yte, p_gb), 4)},
+        "dataset": "UCI 350", "target": TARGET, "split": f"stratified random, seed {seed}, test 25%",
         "n_train": int(len(ytr)), "n_test": int(len(yte)),
     }
     Path(out).mkdir(exist_ok=True)
     version = dt.datetime.now(dt.timezone.utc).strftime("v%Y%m%d%H%M%S")
     artifact = {
-        "version": version, "features": MODEL_FEATURES, "log_features": ["annual_income", "loan_amount"],
+        "version": version, "dataset": "UCI 350", "target": TARGET, "features": MODEL_FEATURES, "log_features": [],
         "scaler_mean": sc.mean_.tolist(), "scaler_scale": sc.scale_.tolist(),
         "coef": lr.coef_[0].tolist(), "intercept": float(lr.intercept_[0]),
         "thresholds": {"auto_approve_below": 0.10, "manual_review_below": 0.35},
