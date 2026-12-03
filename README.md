@@ -73,7 +73,7 @@ available as `make data`, `make clean`, `make train`, and `make drift`.
 - Logistic remains the deployed champion for compatibility and explainability;
   GBM is the challenger, even when its measured AUC is higher.
 - Reports: `reports/data_quality.json`, `metrics.json`, `drift.json`.
-- Models: `models/logistic_model.json`, `models/gbm.pkl`, `models/registry.json`.
+- Models: `models/logistic_model.json`, `models/gbm_model.json`, `models/gbm.pkl`, `models/registry.json`.
   CSV datasets and pickle models are excluded from Git.
 - CI runs tests and training and requires logistic AUC >= 0.70.
 
@@ -91,9 +91,15 @@ and verify your session. Then run from the repository directory:
 
 ```bash
 aws sts get-caller-identity
-bash aws/deploy_learner_lab.sh
+bash aws/deploy_learner_lab.sh gbm
 cat /tmp/out.json
 ```
+
+Use `bash aws/deploy_learner_lab.sh gbm` to deploy GBM, or
+`bash aws/deploy_learner_lab.sh logistic` to switch back to logistic (the default).
+Both new and existing Lambda functions receive the selected `MODEL_KEY`.
+Preview GBM locally with `python src/local_demo.py --model gbm`.
+Run `make train` first if `models/gbm_model.json` is missing.
 
 The script uses `us-east-1` and the pre-existing `LabRole`. It uploads the current
 UCI data/model to S3, recreates the Athena external table with the new schema,
@@ -102,9 +108,16 @@ creates the DynamoDB audit table, deploys/updates Lambda, then scores
 Recreating the Athena table changes its metadata, not its S3 data.
 
 The Lambda package needs only `lambda_function.py` and `score.py`; inference
-uses the JSON scaler/coefficients without scikit-learn or ucimlrepo.
+uses JSON scaler/coefficients for logistic or numeric decision trees for GBM,
+without scikit-learn or ucimlrepo. Training exports GBM from sklearn's internal
+tree representation and checks every held-out prediction against sklearn;
+export fails if the maximum absolute error exceeds 1e-12. Categorical trees
+are not supported. This exporter follows sklearn's numeric predictor:
+https://github.com/scikit-learn/scikit-learn/blob/main/sklearn/ensemble/_hist_gradient_boosting/_predictor.pyx
 All 19 feature names from the sample request are required. `top_factors` are the
-three largest absolute standardized coefficient contributions for that request.
+three largest absolute standardized coefficient contributions for logistic.
+GBM returns an empty `top_factors` list because individual feature attribution
+is not implemented; its result includes `model_type: "gbm"`.
 Demo decision thresholds remain PD < 0.10 = AUTO_APPROVE, PD < 0.35 = MANUAL_REVIEW,
 otherwise MANUAL_REVIEW_HIGH_RISK; these thresholds have not been calibrated
 for production credit decisions. Every successful score writes a DynamoDB audit record.
@@ -113,6 +126,19 @@ The deployment provides direct Lambda invocation; no HTTP endpoint is configured
 CloudShell can run the same training/deployment commands after installing requirements.
 Training there runs in the CloudShell environment; this project does not provision
 a SageMaker training job.
+
+## AWS Athena SQL Query
+
+Open Athena and set where to put these query results. Go to `Query settings > Manage > Browsw S3 > Choose the destination S3`.
+
+Query example:
+```
+SELECT
+    COUNT(*) AS total_rows,
+    SUM(default_next_month) AS default_count,
+    ROUND(AVG(default_next_month) * 100, 2) AS default_rate_pct
+FROM fincloud_risk.features;
+```
 
 ## Historical coursework artifacts
 
