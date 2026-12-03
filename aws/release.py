@@ -335,6 +335,14 @@ class Releases:
                 "alias": self.current()}
 
 
+def champion():
+    """Model type selected by the promotion gate for the latest registry entry."""
+    latest = json.loads((ROOT / "models/registry.json").read_text())[-1]
+    if "promotion" not in latest:
+        raise ValueError("Run `make promote` before deploying the champion")
+    return latest["champion"]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--region", default=os.environ.get("AWS_REGION", "us-east-1"))
@@ -343,7 +351,8 @@ def main():
     parser.add_argument("--bucket")
     sub = parser.add_subparsers(dest="command", required=True)
     deploy = sub.add_parser("deploy")
-    deploy.add_argument("--model", choices=["logistic", "gbm"], default="gbm")
+    deploy.add_argument("--model", choices=["champion", "logistic", "gbm"], default="gbm",
+                        help="'champion' deploys the model selected by src/promote.py")
     deploy.add_argument("--baseline-input", type=Path, help="Sample for a legacy deployment with a different schema")
     rollback = sub.add_parser("rollback")
     rollback.add_argument("--release", help="Release ID; defaults to the previous live release")
@@ -366,7 +375,8 @@ def main():
         if args.command == "deploy":
             sample = json.loads((args.input or ROOT / "aws/sample_request.json").read_text())
             baseline_sample = json.loads(args.baseline_input.read_text()) if args.baseline_input else None
-            record, result = manager.deploy(args.model, sample, baseline_sample)
+            kind = champion() if args.model == "champion" else args.model
+            record, result = manager.deploy(kind, sample, baseline_sample)
         else:
             sample = json.loads(args.input.read_text()) if args.input else None
             record, result = manager.rollback(sample, args.release)

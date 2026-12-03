@@ -61,8 +61,10 @@ python -m pytest -q
 python src/local_demo.py
 ```
 
-`make all` runs `data -> clean -> train -> drift`. Individual stages are also
-available as `make data`, `make clean`, `make train`, and `make drift`.
+`make all` runs `data -> clean -> train -> drift -> fairness -> promote`. Individual
+stages are also available as `make data`, `make clean`, `make train`, `make drift`,
+`make fairness`, and `make promote`. `make demo` runs the tests, the whole pipeline,
+then scores the sample with the selected champion and records a simulated officer review.
 
 - Layers: `data/raw/uci_credit_card.csv` -> `data/processed/applications.csv`
   -> `data/curated/features.csv`.
@@ -70,8 +72,8 @@ available as `make data`, `make clean`, `make train`, and `make drift`.
 - Logistic regression: StandardScaler fitted **only on training data**; no log
   transform because bill balances can be negative.
 - HistGradientBoostingClassifier: depth 4, learning rate 0.05, 300 iterations.
-- Logistic remains the deployed champion for compatibility and explainability;
-  GBM is the challenger, even when its measured AUC is higher.
+- Logistic was the first champion (decision D3). The champion now changes only
+  through the promotion gate below; the other model is the challenger.
 - Reports: `reports/data_quality.json`, `metrics.json`, `drift.json`.
 - Models: `models/logistic_model.json`, `models/gbm_model.json`, `models/gbm.pkl`, `models/registry.json`.
   CSV datasets and pickle models are excluded from Git.
@@ -84,6 +86,53 @@ The drift stage compares seeded random reference/comparison subsets of this
 historical dataset. It is a pipeline check, **not a temporal or live drift study**.
 No automatic retraining is triggered. An ALERT sets the report's `retrain` flag.
 
+## Fairness monitoring and champion / challenger
+
+`make fairness` joins held-out test scores to the separately stored sensitive
+attributes by token and writes `reports/fairness.json` for **both** models:
+
+- `approve_recommendation_rate` per group (demographic parity);
+- `default_capture_rate`: share of actual defaulters routed to officer review
+  per group (equal opportunity).
+
+Groups are sex and age band (<30, 30-39, 40-49, 50+). A gap above 5 percentage
+points between groups is an ALERT (US9). Sensitive attributes are never model inputs.
+
+`make promote` (`src/promote.py`) decides whether the challenger replaces the champion.
+All gates must pass:
+
+| Gate | Rule |
+|---|---|
+| AUC uplift | challenger AUC - champion AUC >= 0.01 |
+| KS | challenger KS >= champion KS |
+| Fairness non-regression | no monitored gap more than 1 pp above the champion's |
+| Per-case explanation | challenger returns per-application factors |
+| JSON export parity | GBM JSON vs sklearn max error <= 1e-12 |
+
+An absolute fairness ALERT that remains after promotion is listed in
+`requires_sign_off`; the deploy workflow refuses to run until the model risk
+owner ticks the sign-off box. The result is written to `reports/promotion.json`
+and the latest `models/registry.json` entry. Deploy the selected model with
+`python -m aws.release deploy --model champion`; switching back is `python -m aws.release rollback`.
+
+## One-click deployment (GitHub Actions)
+
+`ci.yml` runs on every push and pull request: tests -> full pipeline -> AUC gate ->
+champion gate, and uploads the reports. `deploy.yml` is started manually
+(Actions -> deploy -> Run workflow) by the model owner. It repeats the tests and
+pipeline, checks the fairness sign-off, deploys to Learner Lab through the
+versioned release tool, and uploads the cloud evidence. Learner Lab credentials
+expire with each lab session, so paste the current `AWS_ACCESS_KEY_ID`,
+`AWS_SECRET_ACCESS_KEY` and `AWS_SESSION_TOKEN` into the repository secrets
+before each run. Never commit them.
+
+## Cloud evidence
+
+After a deployment, run `python -m aws.collect_evidence` in CloudShell (or let
+`deploy.yml` run it). It records Athena Query IDs, the Region, S3 layer paths,
+release manifests, the live Lambda version, a scored request and the officer
+review read back from DynamoDB in `docs/final/evidence/`.
+
 ## AWS Learner Lab deployment
 
 Start Lab, update all three temporary AWS credentials (including session token),
@@ -95,8 +144,9 @@ bash aws/deploy_learner_lab.sh gbm
 cat /tmp/out.json
 ```
 
-Use `bash aws/deploy_learner_lab.sh gbm` to deploy GBM, or
-`bash aws/deploy_learner_lab.sh logistic` to switch back to logistic (the default).
+Use `bash aws/deploy_learner_lab.sh gbm` to deploy GBM,
+`bash aws/deploy_learner_lab.sh logistic` to switch back to logistic (the default),
+or `bash aws/deploy_learner_lab.sh champion` to deploy the model selected by `make promote`.
 Both new and existing Lambda functions use versioned releases and the `live` alias (see below).
 Preview GBM locally with `python src/local_demo.py --model gbm`.
 Run `make train` first if `models/gbm_model.json` is missing.

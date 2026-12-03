@@ -65,7 +65,9 @@ def train(curated="data/curated/features.csv", out="models", seed=42):
         pickle.dump(gbm, f)
     reg_path = Path(out, "registry.json")
     reg = json.loads(reg_path.read_text()) if reg_path.exists() else []
-    champion = "logistic"  # decision D3: explainability first; GBM is challenger
+    # The champion only changes through src/promote.py (gated, human-approved deploy).
+    # Decision D3 made logistic the first champion.
+    champion = next((e["champion"] for e in reversed(reg) if e.get("champion")), "logistic")
     reg.append({"version": version, "champion": champion, "metrics": res,
                 "sha256": hashlib.sha256(blob.encode()).hexdigest()[:12],
                 "artifacts": {"logistic": {"key": "models/logistic_model.json", "version": version},
@@ -76,6 +78,11 @@ def train(curated="data/curated/features.csv", out="models", seed=42):
     Path("reports").mkdir(exist_ok=True)
     Path("reports/metrics.json").write_text(json.dumps(res, indent=2))
     np.save("reports/test_scores.npy", np.vstack([yte, p_lr, p_gb]))
+    # Row-level held-out scores stay out of Git (data/ is ignored); fairness joins them
+    # to the separately stored sensitive attributes by pseudonymous token.
+    if "customer_token" in df.columns:
+        pd.DataFrame({"customer_token": df.loc[Xte.index, "customer_token"].values, TARGET: yte,
+                      "pd_logistic": p_lr, "pd_gbm": p_gb}).to_csv(Path(curated).with_name("test_predictions.csv"), index=False)
     print(json.dumps(res))
     return res
 

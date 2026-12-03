@@ -1,0 +1,151 @@
+{
+  "population": "held-out test set",
+  "n": 7500,
+  "gap_alert_threshold": 0.05,
+  "note": "Sensitive attributes are used only for monitoring, never as model inputs.",
+  "models": {
+    "logistic": {
+      "attributes": {
+        "sex": {
+          "groups": {
+            "female": {
+              "n": 4517,
+              "defaulters": 957,
+              "approve_recommendation_rate": 0.1831,
+              "default_capture_rate": 0.9028
+            },
+            "male": {
+              "n": 2983,
+              "defaulters": 702,
+              "approve_recommendation_rate": 0.1653,
+              "default_capture_rate": 0.9231
+            }
+          },
+          "gaps": {
+            "approve_recommendation_rate": {
+              "gap": 0.0178,
+              "status": "OK"
+            },
+            "default_capture_rate": {
+              "gap": 0.0203,
+              "status": "OK"
+            }
+          }
+        },
+        "age_band": {
+          "groups": {
+            "<30": {
+              "n": 2380,
+              "defaulters": 539,
+              "approve_recommendation_rate": 0.1021,
+              "default_capture_rate": 0.9518
+            },
+            "30-39": {
+              "n": 2769,
+              "defaulters": 557,
+              "approve_recommendation_rate": 0.2138,
+              "default_capture_rate": 0.8905
+            },
+            "40-49": {
+              "n": 1641,
+              "defaulters": 384,
+              "approve_recommendation_rate": 0.2072,
+              "default_capture_rate": 0.9089
+            },
+            "50+": {
+              "n": 710,
+              "defaulters": 179,
+              "approve_recommendation_rate": 0.2042,
+              "default_capture_rate": 0.8603
+            }
+          },
+          "gaps": {
+            "approve_recommendation_rate": {
+              "gap": 0.1117,
+              "status": "ALERT"
+            },
+            "default_capture_rate": {
+              "gap": 0.0915,
+              "status": "ALERT"
+            }
+          }
+        }
+      },
+      "alerts": [
+        "age_band.approve_recommendation_rate",
+        "age_band.default_capture_rate"
+      ]
+    },
+    "gbm": {
+      "attributes": {
+        "sex": {
+          "groups": {
+            "female": {
+              "n": 4517,
+              "defaulters": 957,
+              "approve_recommendation_rate": 0.2692,
+              "default_capture_rate": 0.9143
+            },
+            "male": {
+              "n": 2983,
+              "defaulters": 702,
+              "approve_recommendation_rate": 0.2521,
+              "default_capture_rate": 0.9359
+            }
+          },
+          "gaps": {
+            "approve_recommendation_rate": {
+              "gap": 0.0171,
+              "status": "OK"
+            },
+            "default_capture_rate": {
+              "gap": 0.0216,
+              "status": "OK"
+            }
+          }
+        },
+        "age_band": {
+          "groups": {
+            "<30": {
+              "n": 2380,
+              "defaulters": 539,
+              "approve_recommendation_rate": 0.2113,
+              "default_capture_rate": 0.9462
+            },
+            "30-39": {
+              "n": 2769,
+              "defaulters": 557,
+              "approve_recommendation_rate": 0.3127,
+              "default_capture_rate": 0.912
+            },
+            "40-49": {
+              "n": 1641,
+              "defaulters": 384,
+              "approve_recommendation_rate": 0.2773,
+              "default_capture_rate": 0.901
+            },
+            "50+": {
+              "n": 710,
+              "defaulters": 179,
+              "approve_recommendation_rate": 0.2028,
+              "default_capture_rate": 0.9385
+            }
+          },
+          "gaps": {
+            "approve_recommendation_rate": {
+              "gap": 0.1099,
+              "status": "ALERT"
+            },
+            "default_capture_rate": {
+              "gap": 0.0452,
+              "status": "OK"
+            }
+          }
+        }
+      },
+      "alerts": [
+        "age_band.approve_recommendation_rate"
+      ]
+    }
+  }
+}
