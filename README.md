@@ -97,13 +97,13 @@ cat /tmp/out.json
 
 Use `bash aws/deploy_learner_lab.sh gbm` to deploy GBM, or
 `bash aws/deploy_learner_lab.sh logistic` to switch back to logistic (the default).
-Both new and existing Lambda functions receive the selected `MODEL_KEY`.
+Both new and existing Lambda functions use versioned releases and the `live` alias (see below).
 Preview GBM locally with `python src/local_demo.py --model gbm`.
 Run `make train` first if `models/gbm_model.json` is missing.
 
 The script uses `us-east-1` and the pre-existing `LabRole`. It uploads the current
 UCI data/model to S3, recreates the Athena external table with the new schema,
-creates the DynamoDB audit table, deploys/updates Lambda, then scores
+creates the DynamoDB audit table, publishes a checked Lambda release, then scores
 `aws/sample_request.json`. AWS responses print directly without a pager.
 Recreating the Athena table changes its metadata, not its S3 data.
 
@@ -120,12 +120,112 @@ GBM returns an empty `top_factors` list because individual feature attribution
 is not implemented; its result includes `model_type: "gbm"`.
 Demo decision thresholds remain PD < 0.10 = AUTO_APPROVE, PD < 0.35 = MANUAL_REVIEW,
 otherwise MANUAL_REVIEW_HIGH_RISK; these thresholds have not been calibrated
-for production credit decisions. Every successful score writes a DynamoDB audit record.
+for production credit decisions. Every successful score, including deployment smoke tests, writes a DynamoDB audit record.
 The deployment provides direct Lambda invocation; no HTTP endpoint is configured.
 
 CloudShell can run the same training/deployment commands after installing requirements.
 Training there runs in the CloudShell environment; this project does not provision
 a SageMaker training job.
+
+## Versioned deployment and rollback
+
+After the first infrastructure deployment above, use these model-only commands.
+They do not rerun Athena DDL or upload the datasets:
+
+```bash
+# Publish local code + the selected local model, test, then promote live.
+python -m aws.release deploy --model gbm
+python -m aws.release deploy --model logistic
+
+# Read the active release and the release / transition history.
+python -m aws.release status
+python -m aws.release history
+
+# Return to the release that was live immediately before the current release.
+python -m aws.release rollback
+
+# Restore a specific release ID copied from history (also allows roll-forward).
+python -m aws.release rollback --release YOUR_RELEASE_ID
+```
+
+**Call `risk-score:live` for managed traffic.** Invoking an unqualified function
+uses `$LATEST`, which is the staging area and does not follow alias rollbacks:
+
+```bash
+aws lambda invoke \
+  --function-name risk-score \
+  --qualifier live \
+  --region us-east-1 \
+  --cli-binary-format raw-in-base64-out \
+  --payload file://aws/sample_request.json \
+  --no-cli-pager /tmp/out.json
+cat /tmp/out.json
+```
+
+Each deployment creates a unique release ID and stores its model and ZIP under
+`releases/risk-score/live/<release-id>/` in the private, versioned S3 bucket.
+A manifest records the exact S3 VersionId, model SHA-256, model type/version,
+published Lambda version, code hash, smoke-test request, and expected prediction.
+Release objects are written with a conditional create to prevent overwrites by
+the release tool. The newly packaged Lambda pins the S3 VersionId and verifies the model checksum
+before loading it. Published Lambda versions freeze both the code and environment.
+
+Promotion first verifies the artifacts, invokes the numbered Lambda version,
+and checks its model identity and prediction. Only then does it change the
+`live` alias. It invokes the alias again to verify the switch. If this check or
+recording the success event fails, it restores the original alias and tests that
+release again. If no previous release exists, automatic restoration is unavailable;
+the command reports a recovery error instead of claiming success. Concurrent alias
+changes are protected by AWS RevisionId checks, including automatic recovery.
+A conflict stops the operation rather than overwriting someone else's promotion.
+
+Rollback selects an existing published version; it does not retrain, rebuild,
+or rely on today's local model files. It uses the target release's saved test
+request, so an old input schema remains testable. Override it with
+`rollback --input path/to/request.json` when needed. Rollback itself is also
+checked before and after moving the alias. It sets the version it replaced as
+the next rollback target, allowing recovery from an accidental rollback.
+
+On the first managed deployment, an existing `risk-score` is automatically saved
+as a **baseline** before the candidate is staged. Its existing code is published
+with a copied model at a dedicated release path. If it needs an older request
+schema, pass `deploy --baseline-input path/to/old-request.json`. If snapshotting or
+its test fails, the candidate is not promoted. The baseline preserves legacy code,
+so its response/audit fields may lack the new `release_id` field. Releases predating
+this adoption cannot be reconstructed by this tool unless their artifacts still
+exist elsewhere.
+
+`history` includes candidate manifests and transition events (`prepared`,
+`succeeded`, `rejected`, `reverted`); a manifest alone does not mean it was ever
+live. The alias returned by `status` is the active version. A failed candidate can
+remain archived for diagnosis. If an AWS request is interrupted or automatic
+recovery reports a conflict/failure, inspect `status` and `history` before retrying.
+
+Credentials need access to the existing S3 bucket, Lambda version/alias operations,
+and the DynamoDB audit table. This uses the Learner Lab `LabRole`; it creates no
+new IAM roles. Global options such as `--region`, `--bucket`, `--function`, and
+`--alias` precede the subcommand, for example
+`python -m aws.release --region us-east-1 status`.
+
+Rollback restores **scoring code, model and function environment**. It does not
+restore S3 datasets, Athena schemas, external IAM policies, or remove audit records.
+Published versions and release artifacts must be retained for rollback to work.
+AWS-managed runtime patches are outside this tool's version control.
+
+Offline regression checks:
+
+```bash
+python -m pytest -q
+```
+
+The release tests execute the actual packaged Lambda handler against in-memory
+S3/Lambda/DynamoDB APIs, including checksum failures, initial adoption, failed
+promotions, recovery, version pinning, rollback/roll-forward, concurrent changes,
+and real botocore request-shape validation. They do not deploy to a live AWS account.
+
+AWS references: [Lambda versions](https://docs.aws.amazon.com/lambda/latest/dg/configuration-versions.html),
+[Lambda aliases](https://docs.aws.amazon.com/lambda/latest/dg/configuration-aliases.html),
+[alias RevisionId](https://docs.aws.amazon.com/lambda/latest/api/API_UpdateAlias.html).
 
 ## AWS Athena SQL Query
 

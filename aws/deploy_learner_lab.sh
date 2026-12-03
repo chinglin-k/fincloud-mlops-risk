@@ -17,7 +17,6 @@ MODEL_KEY=models/${MODEL_TYPE}_model.json
 REGION=us-east-1
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
 BUCKET=fincloud-mlops-risk-${ACCOUNT}
-ROLE_ARN=arn:aws:iam::${ACCOUNT}:role/LabRole
 
 # (1) private, encrypted, versioned S3 bucket
 aws s3api create-bucket --bucket "$BUCKET" --region $REGION || true
@@ -25,13 +24,10 @@ aws s3api put-public-access-block --bucket "$BUCKET" --public-access-block-confi
 aws s3api put-bucket-encryption --bucket "$BUCKET" --server-side-encryption-configuration '{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"AES256"}}]}'
 aws s3api put-bucket-versioning --bucket "$BUCKET" --versioning-configuration Status=Enabled
 
-# (2) layered upload: raw (read-only) -> processed -> curated; model artifacts
+# (2) Upload data layers; model/code artifacts are handled by aws.release.
 aws s3 cp data/raw/uci_credit_card.csv          s3://$BUCKET/raw/applications/uci_credit_card.csv
 aws s3 cp data/processed/applications.csv    s3://$BUCKET/processed/applications/applications.csv
 aws s3 cp data/curated/features.csv          s3://$BUCKET/curated/features/features.csv
-aws s3 cp models/logistic_model.json         s3://$BUCKET/models/logistic_model.json
-aws s3 cp "$MODEL_KEY"                    "s3://$BUCKET/$MODEL_KEY"
-aws s3 cp models/registry.json               s3://$BUCKET/models/registry.json
 
 # (3) Athena database, table, query
 aws s3 mb s3://$BUCKET-athena-results --region $REGION || true
@@ -61,22 +57,6 @@ aws dynamodb create-table --table-name risk_score_audit --attribute-definitions 
 # Wait until the audit table can accept scoring records.
 aws dynamodb wait table-exists --table-name risk_score_audit --region $REGION
 
-# (5) Lambda scoring service (LabRole)
-rm -f /tmp/fn.zip && (cd src && zip -q /tmp/fn.zip lambda_function.py score.py)
-if aws lambda get-function --function-name risk-score --region $REGION > /dev/null 2>&1; then
-  aws lambda wait function-updated-v2 --function-name risk-score --region $REGION
-  aws lambda update-function-code --function-name risk-score --zip-file fileb:///tmp/fn.zip --region $REGION
-  aws lambda wait function-updated-v2 --function-name risk-score --region $REGION
-  # Existing functions must also switch MODEL_KEY, or they keep the old model.
-  aws lambda update-function-configuration --function-name risk-score --region $REGION \
-    --environment "Variables={MODEL_BUCKET=$BUCKET,MODEL_KEY=$MODEL_KEY,AUDIT_TABLE=risk_score_audit}"
-else
-  aws lambda create-function --function-name risk-score --runtime python3.12 --handler lambda_function.handler \
-    --role "$ROLE_ARN" --zip-file fileb:///tmp/fn.zip --timeout 10 --region $REGION \
-    --environment "Variables={MODEL_BUCKET=$BUCKET,MODEL_KEY=$MODEL_KEY,AUDIT_TABLE=risk_score_audit}"
-fi
-aws lambda wait function-active-v2 --function-name risk-score --region $REGION
-aws lambda wait function-updated-v2 --function-name risk-score --region $REGION
-echo "Scoring with $MODEL_TYPE ($MODEL_KEY)"
-aws lambda invoke --function-name risk-score --cli-binary-format raw-in-base64-out \
-  --payload file://aws/sample_request.json /tmp/out.json --region $REGION && cat /tmp/out.json
+# (5) Snapshot the current deployment, publish, smoke-test, then promote live.
+# Later model-only deployments and rollbacks use aws.release directly.
+python -m aws.release --region "$REGION" --bucket "$BUCKET" deploy --model "$MODEL_TYPE"
