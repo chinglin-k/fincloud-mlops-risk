@@ -22,9 +22,39 @@
 
 ## Known gaps
 
-- Age-band approval-recommendation gap is 11.0 pp (> 5 pp). It is flagged for sign-off, not solved. Next step: check whether the gap is explained by default-rate differences and review the approve band with the credit team.
+- Age-band approval-recommendation gap is 11.0 pp (> 5 pp). It is accepted for the demo deployment (sign-off below), not solved.
 - Recommendation bands (0.10 / 0.35) are demo values, not calibrated credit policy.
 - CloudTrail data events, KMS keys and VPC endpoints are design-only in Learner Lab.
+
+## Fairness sign-off (issue #18)
+
+**Decision (2026-12-05, product owner on behalf of the model owner):** accept the
+age-band ALERT for the Learner Lab demo deployment of the GBM champion. Not accepted
+for any production use without recalibration.
+
+Held-out test set, GBM champion (`reports/fairness.json`):
+
+| Age band | n | Defaulters | Default rate | Approve recommendation | Default capture |
+|---|---|---|---|---|---|
+| <30 | 2,380 | 539 | 22.6% | 21.1% | 94.6% |
+| 30-39 | 2,769 | 557 | 20.1% | 31.3% | 91.2% |
+| 40-49 | 1,641 | 384 | 23.4% | 27.7% | 90.1% |
+| 50+ | 710 | 179 | 25.2% | 20.3% | 93.9% |
+
+Reasoning:
+
+1. Approval-recommendation rates follow observed default rates: the band with the
+   lowest default rate (30-39) has the highest approval rate, and the band with the
+   highest default rate (50+) has the lowest. Age is not a model input.
+2. The equal-opportunity measure (default capture) is within the threshold: 4.5 pp gap,
+   and every band routes at least 90.1% of actual defaulters to officer review.
+3. No applicant is declined by the model; a credit officer decides every case.
+4. The challenger does not regress fairness against the previous champion
+   (logistic gap 11.2 pp).
+
+Conditions: keep the ALERT visible in every promotion report; re-check after any
+threshold change; before production, test whether the gap remains after controlling
+for repayment history, and agree calibrated recommendation bands with credit policy.
 
 Sources: UCI 350 https://doi.org/10.24432/C55S3H ·
 FSC AI guideline summary (Lee and Li, 2024-07-04) https://www.leeandli.com/TW/NewslettersDetail/7287.htm ·
