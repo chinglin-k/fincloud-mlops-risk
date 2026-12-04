@@ -9,7 +9,7 @@ Self-assessed by the team against the six pillars of the AWS Well-Architected Fr
 | Security | 3 | LabRole only, no secrets in repo, S3 SSE + versioning + Block Public Access, checksum-pinned models, tokenized IDs | No KMS CMK, VPC endpoints or CloudTrail data events in Learner Lab; review action has no officer authentication |
 | Reliability | 4 | Smoke test before alias switch, automatic restore on failure, checked rollback, RevisionId conflict protection, Lambda + DynamoDB multi-AZ by default | Single region; no load test |
 | Performance efficiency | 4 | Dependency-free scorer (~9 ms per GBM score with TreeSHAP); Lambda sized by need; Athena on curated layer | CSV instead of Parquet for Athena; no provisioned concurrency tests |
-| Cost optimization | 4 | Serverless pay-per-use; estimate US$8.68 / month for 1 M scores ([11](11_cost.md)) | Re-run calculator for final design; S3 lifecycle rules for old releases |
+| Cost optimization | 4 | Serverless pay-per-use; estimate US$9.97 / month for 1 M scores plus reviews ([11](11_cost.md), re-run 2026-12-05) | S3 lifecycle rules for old releases |
 | Sustainability | 4 | No idle compute; small JSON models; data processed once per training run | Choose region with lower carbon intensity where data rules allow |
 
 Biggest risk to fix first: **Security**, officer authentication on the review action

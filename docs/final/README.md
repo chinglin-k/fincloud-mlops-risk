@@ -15,7 +15,7 @@ Last verified 2026-12-05 (Taiwan time) on `main`.
 | 8 | Cloud evidence: Query ID, Region, S3 paths, screenshots | [08_cloud_evidence.md](08_cloud_evidence.md) | ✓ final run 2026-12-05 |
 | 9 | ≥ 2 KPIs with measured results and denominators | [09_kpis.md](09_kpis.md) | ✓ |
 | 10 | Compliance: data authorization, personal data, AI guidelines, human review | [10_compliance.md](10_compliance.md) | ✓ |
-| 11 | Pricing Calculator monthly cost (USD) vs Learner Lab limits | [11_cost.md](11_cost.md) | ✓ (re-check estimate: S4-08) |
+| 11 | Pricing Calculator monthly cost (USD) vs Learner Lab limits | [11_cost.md](11_cost.md) | ✓ re-run 2026-12-05 (US$9.97 / month) |
 | 12 | Well-Architected six pillars + burndown | [12_well_architected.md](12_well_architected.md) | ✓ (burndown updates daily) |
 
 Midterm mandatory fixes: F1 recommendation + officer review ✓, F2 per-case explanation ✓,
