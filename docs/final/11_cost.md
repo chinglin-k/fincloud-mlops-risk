@@ -2,36 +2,39 @@
 
 ## Monthly estimate (USD)
 
-AWS Pricing Calculator, us-east-1, saved 2026-11-04:
-https://calculator.aws/#/estimate?id=1e824c1048f35dd28db3850e7d57fe6ced01304c
-(screenshot: [06_pricing_calculator.png](../img/06_pricing_calculator.png))
+AWS Pricing Calculator, us-east-1, re-run 2026-12-05 (Taiwan time) with the final design:
+https://calculator.aws/#/estimate?id=4d0ab7ed6650aa67d861825125a5d6bab6712437
+(screenshot: [07_pricing_calculator_final.jpg](../img/07_pricing_calculator_final.jpg))
 
-Assumption: 1,000,000 scoring requests per month, each writing one audit record.
+Assumptions: 1,000,000 scoring requests per month, each writing one audit record, and at
+most one officer review call per scored case (upper bound: every case is reviewed).
 
-| Service | Monthly (USD) |
-|---|---|
-| Lambda | 0.62 |
-| S3 | 3.20 |
-| DynamoDB (on-demand) | 1.89 |
-| Athena | 2.97 |
-| **Total** | **8.68** (12 months 104.16) |
-
-### Changes since the estimate
-
-| Change | Effect | Estimated impact |
+| Service | Inputs | Monthly (USD) |
 |---|---|---|
-| GBM + TreeSHAP per request | Scoring time measured locally at ~9 ms per request (129 trees) | Even at +100 ms billed per request at 128 MB: 1,000,000 × 0.1 s × 0.125 GB = 12,500 GB-s × US$0.0000166667 ≈ **+US$0.21 / month** |
-| Officer review action | One extra Lambda call + one DynamoDB update per reviewed case | At most doubles Lambda requests and DynamoDB writes: **≤ +US$2.51 / month** |
-| Versioned release artifacts in S3 | A few hundred KB per release | < US$0.01 / month |
+| Lambda | 2,000,000 requests (1M scores + up to 1M reviews), 200 ms each, 128 MB, x86, no free tier | 1.23 |
+| S3 | 100 GB Standard, 100,000 PUT/LIST, 1,000,000 GET | 3.20 |
+| DynamoDB (on-demand) | 2,000,000 writes (score record + review update), 1,100,000 eventually consistent reads, 5 GB, 1 KB items | 2.57 |
+| Athena | 20 queries / day, 1 GB scanned each | 2.97 |
+| **Total** | | **9.97** (12 months 119.64) |
 
-Upper bound after changes: about **US$11.4 / month**. The team should re-run the calculator
-with these inputs and replace the link (Sprint 4 item S4-08).
+200 ms per request is conservative: GBM + TreeSHAP scoring measured locally at about 9 ms
+(129 trees), so it already covers the explanation cost.
+
+### Change from the midterm estimate
+
+| | Midterm (2026-11-04) | Final (2026-12-05) |
+|---|---|---|
+| Link | [estimate 1e824c10…](https://calculator.aws/#/estimate?id=1e824c1048f35dd28db3850e7d57fe6ced01304c) | [estimate 4d0ab7ed…](https://calculator.aws/#/estimate?id=4d0ab7ed6650aa67d861825125a5d6bab6712437) |
+| Lambda requests | 1,000,000 | 2,000,000 (officer review action) |
+| DynamoDB writes / reads | 1,000,000 / 100,000 | 2,000,000 / 1,100,000 |
+| Monthly total | US$8.68 | **US$9.97** (+US$1.29) |
+| Versioned release artifacts in S3 | n/a | a few hundred KB per release, inside the 100 GB already priced |
 
 ## Learner Lab limits and fit
 
 | Limit | Learner Lab | This project |
 |---|---|---|
-| Budget | Per-student credit shown in the lab (the AWS student guide cites US$100); spending it all deactivates the account and loses all work | Demo usage is a few hundred requests; even production-scale estimate (≈ US$11 / month) is far below the budget |
+| Budget | Per-student credit shown in the lab (the AWS student guide cites US$100); spending it all deactivates the account and loses all work | Demo usage is a few hundred requests; even the production-scale estimate (US$9.97 / month) is far below the budget |
 | Region | Lab region us-east-1 | All resources in us-east-1 |
 | IAM | Cannot create or modify IAM roles or policies; `LabRole` provided | Lambda uses `LabRole`; the release tool creates no roles |
 | Session | Timer per session; resources persist between sessions, credentials expire | Deploy secrets must be refreshed per session; resources are serverless, so nothing idles |
