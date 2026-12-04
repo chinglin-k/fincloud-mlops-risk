@@ -9,7 +9,7 @@ data-in="S06@GitHub"), so picture and voice stay aligned.
 import argparse, json, pathlib, re
 
 HERE = pathlib.Path(__file__).resolve().parent
-INTRO, LINE_GAP, SCENE_GAP, OUTRO = 2.0, 0.2, 0.6, 3.5
+INTRO, LINE_GAP, SCENE_GAP, OUTRO = 1.8, 0.15, 0.5, 3.2
 EST_RATE = 5.0  # syllables per second before real audio exists
 
 def load_lines():

@@ -4,7 +4,7 @@ FCU 11501 Financial Cloud Practice · Group 13
 
 **Final report:** [docs/final/README.md](docs/final/README.md) (12-item checklist with evidence) ·
 **Template guide:** [docs/final/TEMPLATE.md](docs/final/TEMPLATE.md) ·
-**Demo video (118 s, narrated):** [watch in the browser](https://cdn.jsdelivr.net/gh/chinglin-k/fincloud-mlops-risk@de00b467a180b3ef54fd51f2dd6abb9afac4a274/docs/demo/final_demo_2min.mp4)
+**Demo video (119 s, narrated):** [watch in the browser](https://cdn.jsdelivr.net/gh/chinglin-k/fincloud-mlops-risk@714c48a76c7ffd7b267beec9cae1df9eefbe277a/docs/demo/final_demo_2min.mp4)
 
 Train locally, publish the model to S3, score with AWS Lambda, and record each
 score in DynamoDB. The current dataset is **UCI 350: Default of Credit Card Clients**.

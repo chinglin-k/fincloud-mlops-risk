@@ -2,6 +2,7 @@
 
 Run on a computer that can reach the Edge speech service:
     python make_fincloud_narration.py --out fincloud_narration
+    python make_fincloud_narration.py --out fincloud_narration_s22 --only S22
 Writes one mp3 per line plus timings.json (word offsets), then zips the folder.
 """
 import argparse, asyncio, json, pathlib, shutil
@@ -30,6 +31,7 @@ LINES = [
  ("S19", "測試集有 7500 位申請人，違約者有 92.3% 進入人工覆核，六項指標都達標。"),
  ("S20", "每月一百萬次評分加覆核，估計約 9.97 美元；整個專題實際只花了 7.8 美元。"),
  ("S21", "信用風險團隊換上自己的資料與模型，就能沿用同一條流程。謝謝聆聽。"),
+ ("S22", "雲端實測都留下證據：Athena 查詢 30000 筆資料，其中違約 6636 筆，每次查詢都有編號。"),
 ]
 
 async def one(edge_tts, sid, text, out):
@@ -47,11 +49,13 @@ async def one(edge_tts, sid, text, out):
                               "end": (ch["offset"] + ch["duration"]) / 1e7})
     return {"id": sid, "text": text, "words": words}
 
-async def main(out):
+async def main(out, only=None):
     import edge_tts
     out.mkdir(parents=True, exist_ok=True)
     res = []
     for sid, text in LINES:
+        if only and sid not in only:
+            continue
         for attempt in range(4):
             try:
                 res.append(await one(edge_tts, sid, text, out)); break
@@ -67,4 +71,6 @@ async def main(out):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--out", default="fincloud_narration")
-    asyncio.run(main(pathlib.Path(ap.parse_args().out)))
+    ap.add_argument("--only", nargs="*", help="generate only these line ids, e.g. --only S22")
+    a = ap.parse_args()
+    asyncio.run(main(pathlib.Path(a.out), set(a.only or [])))
