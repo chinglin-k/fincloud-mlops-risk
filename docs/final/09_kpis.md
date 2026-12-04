@@ -20,7 +20,7 @@ Secondary measurements:
 - KS: GBM 0.4241 vs logistic 0.3760 (same 7,500 applicants).
 - Officer workload: 5,532 / 7,500 (73.8%) recommended for standard or enhanced review; 1,301 / 7,500 (17.3%) enhanced.
 - Fairness: age-band approval-recommendation gap 11.0 pp (GBM) and 11.2 pp (logistic) vs 5 pp threshold, so **not met**; sign-off required (`reports/fairness.json`).
-- Deployment lead time in Learner Lab: **to be measured** in the final cloud run (release tool timestamps in `history`). Midterm run on 2026-11-04 took about 3 minutes end to end.
+- Deployment lead time in Learner Lab (2026-12-05 run): first full deploy of the champion (S3 layers, Athena, DynamoDB, Lambda release, smoke test) **46 s** measured with `date`; challenger switch plus rollback finished within **9 s** of the challenger manifest timestamp (16:25:10 to 16:25:19 UTC, see `docs/final/08_cloud_evidence.md`). Midterm run on 2026-11-04 took about 3 minutes end to end.
 
 ## Validation checks (not performance results)
 
