@@ -4,7 +4,8 @@
 (screenshots in `evidence/img/`) and the real outputs in `reports/` and `evidence/`. No narration track;
 captions carry the story. The team may add a voice-over or re-upload to YouTube; keep the same storyboard.
 
-- Final video link: [final_demo_2min.mp4 on GitHub](https://github.com/chinglin-k/fincloud-mlops-risk/blob/main/docs/demo/final_demo_2min.mp4) (1920×1080, 115 s, plays in the browser; repository is public)
+- Final video link (plays in the browser): **[Watch the 115 s demo](https://cdn.jsdelivr.net/gh/chinglin-k/fincloud-mlops-risk@d10b71ec2205703190c5cdf6c51b19d8c50a609d/docs/demo/final_demo_2min.mp4)** (1920×1080, 2.0 MB)
+- Same file in the repository: [docs/demo/final_demo_2min.mp4](../demo/final_demo_2min.mp4) (GitHub shows a "View raw" download for video files)
 - Midterm MVP video (73 s, synthetic data, historical only): [docs/demo/11501_FinCloud_13_MLOps_Demo.mp4](../demo/11501_FinCloud_13_MLOps_Demo.mp4)
 
 ## Storyboard (115 s, as built)
