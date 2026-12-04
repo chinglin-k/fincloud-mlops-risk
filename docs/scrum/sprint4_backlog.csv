@@ -5,7 +5,7 @@ S4-03,Fairness monitoring by sex and age band (US9 / PR #13),5,Scrum Master,2026
 S4-04,Champion/challenger gate and one-click deploy workflow (PR #13),5,Cloud / DevOps,2026-12-04
 S4-05,Final-report documents for the 12 checklist items and KPI script,3,Product Owner,2026-12-04
 S4-06,Run deploy workflow in Learner Lab and commit cloud evidence + screenshots,3,Cloud / DevOps,2026-12-05
-S4-07,Record the 2-minute demo video and add the link,3,Product Owner,
+S4-07,Record the 2-minute demo video and add the link,3,Product Owner,2026-12-05
 S4-08,Re-check AWS Pricing Calculator estimate for the final architecture,2,Data Engineer,2026-12-05
 S4-09,Review the age-band fairness alert and record the sign-off decision,2,Scrum Master,2026-12-05
 S4-10,Final slides and rehearsal using docs/final,3,Product Owner,
