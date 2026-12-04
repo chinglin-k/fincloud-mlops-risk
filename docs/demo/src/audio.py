@@ -49,7 +49,20 @@ def stamp():
     thump = np.sin(2 * np.pi * (90 + 60 * np.exp(-t * 30)) * t) * np.exp(-t * 14)
     return 0.45 * thump + 0.08 * lowpass(rng.standard_normal(n), 6) * np.exp(-t * 40)
 
-SFX = {"whoosh": whoosh, "pop": pop, "tick": tick, "key": key, "chime": chime, "stamp": stamp}
+def turn():
+    """Scene change: a short paper-flick swipe (noise through a falling filter) that lands on a soft low thump."""
+    n = int(0.42 * SR); t = np.arange(n) / SR; x = rng.standard_normal(n)
+    fc = 7000 * np.exp(-t * 7) + 900                     # cutoff sweeps down
+    a = 1 - np.exp(-2 * np.pi * fc / SR); y = np.zeros(n); v = 0.0
+    for i in range(n):
+        v += a[i] * (x[i] - v); y[i] = v
+    y = y - lowpass(y, 40)                               # keep it airy, drop the rumble
+    e = np.minimum(1, t / 0.03) * np.exp(-np.maximum(0, t - 0.05) * 14)
+    land = t - 0.16; m = land >= 0
+    thump = np.zeros(n); thump[m] = np.sin(2 * np.pi * (70 + 90 * np.exp(-land[m] * 25)) * land[m]) * np.exp(-land[m] * 16)
+    return 0.5 * y * e + 0.28 * thump
+
+SFX = {"turn": turn, "whoosh": whoosh, "pop": pop, "tick": tick, "key": key, "chime": chime, "stamp": stamp}
 
 def note(f, dur, kind):
     n = int(dur * SR); t = np.arange(n) / SR

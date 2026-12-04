@@ -1,4 +1,4 @@
-{"scenes":[["title",["S01"]],["fixes",["S02","S03","S04","S05"]],["arch",["S06","S07","S08","S09"]],["cicd",["S10","S11","S12"]],["cc",["S13","S14"]],["fair",["S15","S16"]],["rev",["S17","S18"]],["kpi",["S19","S20"]],["close",["S21"]]],
+{"scenes":[["title",["S01"]],["fixes",["S02","S03","S04","S05"]],["arch",["S06","S07","S08","S09"]],["cicd",["S10","S11","S12"]],["cc",["S13","S14"]],["fair",["S15","S16"]],["rev",["S17","S18"]],["evid",["S22"]],["kpi",["S19","S20"]],["close",["S21"]]],
 "en":{
 "S01":"Group 13: MLOps in finance, taking a credit risk model from development to cloud deployment.",
 "S02":"After the midterm, we made three fixes.",
@@ -20,4 +20,5 @@
 "S18":"The officer declines; the officer, the reason and any override are written once.",
 "S19":"Of 7,500 test applicants, 92.3% of defaulters go to human review; all six KPIs are met.",
 "S20":"One million scores plus reviews a month: about US$9.97. Actual spend for the whole project: US$7.8.",
-"S21":"A credit risk team can swap in its own data and model and reuse the same pipeline. Thank you."}}
+"S21":"A credit risk team can swap in its own data and model and reuse the same pipeline. Thank you.",
+"S22":"Every cloud run leaves evidence: Athena queried 30,000 records, 6,636 of them defaults, and every query has an ID."}}
