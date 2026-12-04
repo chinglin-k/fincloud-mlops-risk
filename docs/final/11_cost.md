@@ -34,7 +34,7 @@ most one officer review call per scored case (upper bound: every case is reviewe
 
 | Limit | Learner Lab | This project |
 |---|---|---|
-| Budget | Per-student credit shown in the lab (the AWS student guide cites US$100); spending it all deactivates the account and loses all work | Demo usage is a few hundred requests; even the production-scale estimate (US$9.97 / month) is far below the budget |
+| Budget | This lab shows a **US$50** budget ("Used $7.8 of $50" after the final run, 2026-12-05); spending it all deactivates the account and loses all work | The whole project so far used US$7.8; the production-scale estimate (US$9.97 / month) would fit for about four months, and demo usage is a few hundred requests |
 | Region | Lab region us-east-1 | All resources in us-east-1 |
 | IAM | Cannot create or modify IAM roles or policies; `LabRole` provided | Lambda uses `LabRole`; the release tool creates no roles |
 | Session | Timer per session; resources persist between sessions, credentials expire | Deploy secrets must be refreshed per session; resources are serverless, so nothing idles |
