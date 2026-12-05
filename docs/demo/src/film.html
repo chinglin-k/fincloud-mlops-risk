@@ -153,14 +153,15 @@ body.still #cap,body.still .hdr,body.still .title,body.still .pk{display:none!im
  <div class="title a" data-in="S10@模型一更新" data-fx="up">每一次更新，都走同一條有閘門的路</div>
  <svg width="1920" height="1080" style="position:absolute;inset:0"><path id="rail" class="edge a" data-in="S10@PR" data-to="S12@live" data-fx="draw" d="M180,360 L1740,360"/></svg>
  <div id="stages"></div>
- <div class="card a" data-in="S10@35" data-fx="up" style="left:80px;top:560px;width:1060px;height:300px;background:#040B17;border-color:#1F3354">
-  <div class="mono" style="font-size:24px;line-height:1.7;color:#B8C7DC">
-   <div class="a" data-in="S10@35+0.2" data-fx="type" data-sfx="key">$ pytest -q        <span class="ok">35 passed</span></div>
-   <div class="a" data-in="S11@五道" data-fx="type" data-sfx="key">gate AUC +0.0631        <span class="ok">PASS</span></div>
-   <div class="a" data-in="S11@五道+0.4" data-fx="type" data-sfx="key">gate KS  +0.0481        <span class="ok">PASS</span></div>
-   <div class="a" data-in="S11@五道+0.8" data-fx="type" data-sfx="key">gate fairness no-regress <span class="ok">PASS</span></div>
-   <div class="a" data-in="S11@五道+1.2" data-fx="type" data-sfx="key">gate per-case factors   <span class="ok">PASS</span></div>
-   <div class="a" data-in="S11@五道+1.6" data-fx="type" data-sfx="key">gate JSON parity 3.9e-16 <span class="ok">PASS 5/5</span></div>
+ <div class="card a" data-in="S10@49" data-fx="up" style="left:80px;top:560px;width:1060px;height:300px;background:#040B17;border-color:#1F3354">
+  <div class="mono" style="font-size:21px;line-height:1.5;color:#B8C7DC">
+   <div class="a" data-in="S10@49+0.2" data-fx="type" data-sfx="key">$ pytest -q             <span class="ok">49 passed</span></div>
+   <div class="a" data-in="S11@六道" data-fx="type" data-sfx="key">gate AUC +0.0050 CI [0.0004, 0.0096] <span class="ok">PASS</span></div>
+   <div class="a" data-in="S11@六道+0.35" data-fx="type" data-sfx="key">gate KS  +0.0065               <span class="ok">PASS</span></div>
+   <div class="a" data-in="S11@六道+0.7" data-fx="type" data-sfx="key">gate approve band 6.75% vs 6.45% <span class="ok">PASS</span></div>
+   <div class="a" data-in="S11@六道+1.05" data-fx="type" data-sfx="key">gate fairness no-regress      <span class="ok">PASS</span></div>
+   <div class="a" data-in="S11@六道+1.4" data-fx="type" data-sfx="key">gate per-case factors        <span class="ok">PASS</span></div>
+   <div class="a" data-in="S11@六道+1.75" data-fx="type" data-sfx="key">gate JSON parity 9.7e-16      <span class="ok">PASS 6/6</span></div>
   </div>
  </div>
  <div class="card a" data-in="S12@首次" data-fx="pop" data-sfx="chime" style="left:1190px;top:560px;width:650px;height:300px">
@@ -178,26 +179,26 @@ body.still #cap,body.still .hdr,body.still .title,body.still .pk{display:none!im
 
 <section class="scene" data-id="cc">
  <div class="hdr"><div class="sec"><b>04</b>冠軍／挑戰者與版本切換</div><div class="src">reports/metrics.json · 08_cloud_evidence.md</div></div>
- <div class="title a" data-in="S13@冠軍" data-fx="up">GBM 勝出；切換與退回在 9 秒內完成</div>
- <div class="card a" data-in="S13@冠軍" data-fx="up" style="left:80px;top:210px;width:860px;height:650px"><div class="k">同一批 7,500 位申請人</div><div id="bars"></div></div>
- <div class="card a" data-in="S13@0.7142+0.6" data-fx="up" style="left:980px;top:210px;width:860px;height:650px">
-  <div class="k">Lambda 版本與 live 別名</div>
+ <div class="title a" data-in="S13@挑戰者" data-fx="up">LightGBM 勝出；切換與退回在 9 秒內完成</div>
+ <div class="card a" data-in="S13@挑戰者" data-fx="up" style="left:80px;top:210px;width:860px;height:650px"><div class="k">同一批 7,500 位申請人</div><div id="bars"></div></div>
+ <div class="card a" data-in="S14@雲端" data-fx="up" style="left:980px;top:210px;width:860px;height:650px">
+  <div class="k">Lambda 版本與 live 別名 · 雲端實測（GBM 時期）</div>
   <svg width="800" height="560" style="position:absolute;left:30px;top:80px">
-   <g class="node hl"><rect x="40" y="330" width="330" height="150" rx="6"/><text x="205" y="390" text-anchor="middle">v1 · GBM 冠軍</text><text class="s" x="205" y="430" text-anchor="middle">162433Z-gbm</text></g>
+   <g class="node hl"><rect x="40" y="330" width="330" height="150" rx="6"/><text x="205" y="390" text-anchor="middle">v1 · GBM</text><text class="s" x="205" y="430" text-anchor="middle">162433Z-gbm</text></g>
    <g class="node"><rect x="430" y="330" width="330" height="150" rx="6"/><text x="595" y="390" text-anchor="middle">v2 · 邏輯斯</text><text class="s" x="595" y="430" text-anchor="middle">162510Z-logistic</text></g>
-   <g data-kf='[["S14@挑戰者",0],["S14@挑戰者+0.7",390],["S14@冠軍",390],["S14@冠軍+0.7",0]]'>
+   <g data-kf='[["S14@新版本",0],["S14@新版本+0.7",390],["S14@退回",390],["S14@退回+0.7",0]]'>
     <rect x="125" y="150" width="160" height="70" rx="35" fill="var(--gold)"/>
     <text x="205" y="197" text-anchor="middle" font-family="JBM" font-weight="700" font-size="32" fill="#081426">live</text>
     <path d="M205,222 L205,318" stroke="var(--gold)" stroke-width="4" marker-end="url(#ag)"/>
    </g>
   </svg>
-  <div class="mono a" data-in="S14@挑戰者" data-fx="fade" style="position:absolute;left:40px;top:120px;font-size:22px;color:var(--mute)">16:25:10 live → v2</div>
-  <div class="mono a" data-in="S14@冠軍" data-fx="fade" style="position:absolute;left:40px;top:158px;font-size:22px;color:var(--teal)">16:25:19 live → v1 · 冒煙測試通過</div>
-  <div style="position:absolute;right:40px;top:100px"><span class="big a" data-in="S14@9" data-fx="count" data-to="9" data-dec="0" data-d="0.9" data-sfx="chime" style="font-size:88px;color:var(--gold)">0</span><span class="a" data-in="S14@9" data-fx="fade" style="font-size:32px;color:var(--mute)"> 秒內</span></div>
-  <div class="a" data-in="S14@挑戰者" data-fx="fade" style="position:absolute;left:40px;right:40px;top:572px;height:44px">
+  <div class="mono a" data-in="S14@新版本" data-fx="fade" style="position:absolute;left:40px;top:120px;font-size:22px;color:var(--mute)">16:25:10 live → v2</div>
+  <div class="mono a" data-in="S14@退回" data-fx="fade" style="position:absolute;left:40px;top:158px;font-size:22px;color:var(--teal)">16:25:19 live → v1 · 冒煙測試通過</div>
+  <div style="position:absolute;right:40px;top:100px"><span class="big a" data-in="S14@退回+0.2" data-fx="count" data-to="9" data-dec="0" data-d="0.9" data-sfx="chime" style="font-size:88px;color:var(--gold)">0</span><span class="a" data-in="S14@退回+0.2" data-fx="fade" style="font-size:32px;color:var(--mute)"> 秒內</span></div>
+  <div class="a" data-in="S14@新版本" data-fx="fade" style="position:absolute;left:40px;right:40px;top:572px;height:44px">
    <div style="position:absolute;left:0;right:0;top:12px;height:8px;background:var(--panel2);border-radius:4px"></div>
-   <div class="a" data-in="S14@挑戰者" data-fx="grow" data-d="2.2" style="position:absolute;left:0;right:0;top:12px;height:8px;background:var(--gold);border-radius:4px;transform-origin:left"></div>
-   <div class="a" data-in="S14@挑戰者" data-fx="slide" data-dx="780" data-d="2.2" style="position:absolute;right:-9px;top:6px;width:20px;height:20px;border-radius:50%;background:var(--gold)"></div>
+   <div class="a" data-in="S14@新版本" data-fx="grow" data-d="2.2" style="position:absolute;left:0;right:0;top:12px;height:8px;background:var(--gold);border-radius:4px;transform-origin:left"></div>
+   <div class="a" data-in="S14@新版本" data-fx="slide" data-dx="780" data-d="2.2" style="position:absolute;right:-9px;top:6px;width:20px;height:20px;border-radius:50%;background:var(--gold)"></div>
    <div class="mono" style="position:absolute;left:0;top:26px;font-size:18px;color:var(--mute)">16:25:10</div>
    <div class="mono" style="position:absolute;right:0;top:26px;font-size:18px;color:var(--mute)">16:25:19</div>
   </div>
@@ -206,13 +207,13 @@ body.still #cap,body.still .hdr,body.still .title,body.still .pk{display:none!im
 
 <section class="scene" data-id="fair">
  <div class="hdr"><div class="sec"><b>05</b>公平性監控</div><div class="src">reports/fairness.json</div></div>
- <div class="title a" data-in="S15@公平性" data-fx="up">年齡層差距超過門檻：如實揭露，核准才部署</div>
+ <div class="title a" data-in="S15@公平性" data-fx="up">年齡層差距仍超過門檻：如實揭露，核准才部署</div>
  <div class="card a" data-in="S15@公平性" data-fx="up" style="left:80px;top:210px;width:1150px;height:650px"><div class="k">核准建議比例差距（百分點）</div><div id="fbars"></div></div>
- <div class="card a" data-in="S16@經過核准" data-fx="pop" data-sfx="stamp" style="left:1280px;top:290px;width:560px;height:480px;border:3px solid var(--gold)">
+ <div class="card a" data-in="S16@部署" data-fx="pop" data-sfx="stamp" style="left:1280px;top:290px;width:560px;height:480px;border:3px solid var(--gold)">
   <div class="k">FAIRNESS SIGN-OFF</div>
-  <div style="font-size:46px;font-weight:700;margin-top:26px">已核准</div>
-  <div style="font-size:32px;margin-top:8px">僅限本次示範</div>
-  <div class="mono" style="font-size:24px;color:var(--mute);margin-top:36px;line-height:1.7">2026-12-05<br>credit risk model owner<br>年齡層差距：接受，未解決</div>
+  <div style="font-size:46px;font-weight:700;margin-top:26px">待核准</div>
+  <div style="font-size:32px;margin-top:8px">未核准前不能部署</div>
+  <div class="mono" style="font-size:24px;color:var(--mute);margin-top:36px;line-height:1.7">LightGBM · 2026-12-05<br>requires_sign_off:<br>age_band.approve_rate</div>
  </div>
 </section>
 
@@ -221,7 +222,7 @@ body.still #cap,body.still .hdr,body.still .title,body.still .pk{display:none!im
  <div class="title a" data-in="S17@每一次" data-fx="up">每一筆評分都等人決定，決定只寫入一次</div>
  <div class="card a" data-in="S17@每一次" data-fx="up" style="left:80px;top:210px;width:720px;height:650px">
   <div class="k">雲端實測的一筆案件</div>
-  <div class="mono" style="font-size:22px;color:var(--mute);margin-top:14px">request_id 1b908e71-e29d-…</div>
+  <div class="mono" style="font-size:22px;color:var(--mute);margin-top:14px">request_id 1b908e71-e29d-… · GBM v1</div>
   <div style="display:flex;align-items:flex-end;gap:30px;margin-top:16px">
    <svg width="300" height="170" viewBox="0 0 300 170">
     <path d="M30,150 A120,120 0 0 1 270,150" fill="none" stroke="var(--panel2)" stroke-width="22"/>
@@ -289,7 +290,7 @@ body.still #cap,body.still .hdr,body.still .title,body.still .pk{display:none!im
 <div id="cap"><div class="zh"></div><div class="en"></div></div>
 
 <script>
-const stages=[["開 PR","S10@PR","src/train.py"],["35 項測試","S10@35","pytest"],["重新訓練","S10@重新訓練","GBM·邏輯斯"],["漂移檢查","S11@漂移","PSI"],["公平性","S11@公平性","年齡·性別"],["5 道閘門","S11@五道","promotion"],["人員核准","S12@核准","deploy.yml"],["移動 live","S12@live","冒煙測試"]];
+const stages=[["開 PR","S10@PR","src/train.py"],["49 項測試","S10@49","pytest"],["重新訓練","S10@重新訓練","3 個模型"],["漂移檢查","S11@漂移","PSI"],["公平性","S11@公平性","年齡·性別"],["6 道閘門","S11@六道","promotion"],["人員核准","S12@核准","deploy.yml"],["移動 live","S12@live","冒煙測試"]];
 document.getElementById('stages').innerHTML=stages.map((s,i)=>`<div class="card a" data-in="${s[1]}" data-fx="pop" data-sfx="tick" style="left:${80+i*222}px;top:250px;width:202px;height:240px;padding:20px 18px;${i>=5?'border-color:var(--gold)':''}">
  <div class="mono" style="font-size:22px;color:var(--mute)">0${i+1}</div><div style="font-size:30px;font-weight:700;margin-top:10px">${s[0]}</div>
  <div class="mono" style="font-size:20px;color:var(--mute);margin-top:6px">${s[2]}</div><div class="a ok" data-in="${s[1]}+0.6" data-fx="pop" style="font-size:38px;margin-top:10px">✓</div></div>`).join('');
@@ -297,9 +298,10 @@ const bar=(y,label,val,max,color,tin,dec,w=800,h=30)=>`<div style="position:abso
  <div style="font-size:28px;display:flex;justify-content:space-between"><span>${label}</span><span class="big a" data-in="${tin}" data-fx="count" data-to="${val}" data-dec="${dec}" data-d="1.4" style="color:${color};font-size:32px">0</span></div>
  <div style="height:${h}px;background:var(--panel2);margin-top:10px;border-radius:3px;overflow:hidden"><div class="a" data-in="${tin}" data-fx="grow" data-d="1.4" style="height:100%;width:${val/max*100}%;background:${color};transform-origin:left"></div></div></div>`;
 document.getElementById('bars').innerHTML=`<div class="mono" style="position:absolute;left:30px;top:84px;font-size:22px;color:var(--mute)">AUC</div>`+
- bar(124,'GBM（冠軍）',0.7773,1,'var(--teal)','S13@0.7773',4)+bar(234,'邏輯斯迴歸（挑戰者）',0.7142,1,'var(--mute)','S13@0.7142',4)+
- `<div class="mono a" data-in="S13@0.7142+0.8" data-fx="fade" style="position:absolute;left:30px;top:364px;font-size:22px;color:var(--mute)">KS</div>`+
- bar(404,'GBM（冠軍）',0.4241,1,'var(--teal)','S13@0.7142+0.8',4)+bar(514,'邏輯斯迴歸（挑戰者）',0.3760,1,'var(--mute)','S13@0.7142+1.2',4);
+ bar(124,'LightGBM（挑戰者 → 新冠軍）',0.7824,1,'var(--gold)','S13@0.7824',4)+bar(224,'GBM（原冠軍）',0.7773,1,'var(--teal)','S13@0.7773',4)+
+ `<div class="mono a" data-in="S13@0.7773+0.6" data-fx="fade" style="position:absolute;left:30px;top:334px;font-size:22px;color:var(--mute)">KS</div>`+
+ bar(374,'LightGBM',0.4306,1,'var(--gold)','S13@0.7773+0.6',4)+bar(474,'GBM',0.4241,1,'var(--teal)','S13@0.7773+0.9',4)+
+ `<div class="mono a" data-in="S13@顯著" data-fx="fade" data-sfx="chime" style="position:absolute;left:30px;top:584px;font-size:24px;color:var(--gold)">AUC +0.0050 · bootstrap 95% CI [0.0004, 0.0096]</div>`;
 const W=900,X0=30,px=v=>X0+W*v/15;
 const dot=(y,label,val,color,tin)=>`<div style="position:absolute;left:${X0}px;top:${y}px;font-size:28px">${label}</div>
  <div style="position:absolute;left:${X0}px;top:${y+58}px;width:${W}px;height:2px;background:var(--line)"></div>
@@ -307,29 +309,29 @@ const dot=(y,label,val,color,tin)=>`<div style="position:absolute;left:${X0}px;t
  <div class="a" data-in="${tin}" data-fx="slide" data-dx="${W*val/15}" data-d="1.2" data-sfx="pop" style="position:absolute;left:${px(val)-17}px;top:${y+42}px;width:34px;height:34px;border-radius:50%;background:${color};box-shadow:0 0 0 6px rgba(0,0,0,.25)"></div>
  <div class="big a" data-in="${tin}" data-fx="count" data-to="${val}" data-dec="1" data-d="1.2" style="position:absolute;left:${px(val)+26}px;top:${y+30}px;font-size:40px;color:${color}">0</div>`;
 document.getElementById('fbars').innerHTML=[0,5,10,15].map(v=>`<div class="mono" style="position:absolute;left:${px(v)-8}px;top:480px;font-size:20px;color:var(--mute)">${v}</div>`).join('')+
- dot(80,'年齡層 · GBM',11.0,'var(--red)','S15@年齡層')+dot(210,'年齡層 · 邏輯斯',11.2,'var(--red)','S15@年齡層+0.8')+dot(340,'性別 · GBM',1.7,'var(--teal)','S16@性別')+
+ dot(80,'年齡層 · LightGBM',9.9,'var(--red)','S15@年齡層')+dot(210,'年齡層 · GBM',11.0,'var(--red)','S15@年齡層+0.8')+dot(340,'性別 · LightGBM',1.1,'var(--teal)','S16@性別')+
  `<div class="a" data-in="S15@5 個" data-fx="fade" data-sfx="tick" style="position:absolute;left:${30+900*5/15}px;top:84px;height:420px;border-left:3px dashed var(--gold)"></div>
  <div class="a mono" data-in="S15@5 個" data-fx="fade" style="position:absolute;left:${42+900*5/15}px;top:510px;font-size:22px;color:var(--gold)">門檻 5 pp</div>
- <div class="a" data-in="S16@如實揭露" data-fx="fade" style="position:absolute;left:30px;top:566px;font-size:26px;color:var(--mute)">GBM 沒有讓差距變大（11.0 對 11.2），通過「不退步」閘門</div>`;
+ <div class="a" data-in="S16@如實揭露" data-fx="fade" style="position:absolute;left:30px;top:566px;font-size:26px;color:var(--mute)">LightGBM 沒有讓差距變大（9.9 對 11.0），通過「不退步」閘門</div>`;
 const ring=(frac,tin,color,size=150)=>{const r=size/2-12;return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="flex:none"><circle class="ring-bg" cx="${size/2}" cy="${size/2}" r="${r}"/><circle class="ring a" data-in="${tin}" data-fx="ring" data-frac="${frac}" data-d="1.2" cx="${size/2}" cy="${size/2}" r="${r}" pathLength="100" stroke="${color}" transform="rotate(-90 ${size/2} ${size/2})"/></svg>`};
 const tile=(i,k,tin,vis,num)=>`<div class="card a" data-in="${tin}" data-fx="up" data-sfx="tick" style="left:${80+(i%3)*593}px;top:${200+Math.floor(i/3)*240}px;width:563px;height:216px;padding:22px 28px">
  <div class="k">${k}</div><div style="display:flex;align-items:center;gap:26px;margin-top:8px">${vis}<div>${num}</div></div></div>`;
 const cnt=(v,d,tin,unit,sub,color='var(--teal)')=>`<div style="display:flex;align-items:baseline;gap:6px"><span class="big a" data-in="${tin}" data-fx="count" data-to="${v}" data-dec="${d}" data-d="1.2" style="font-size:66px;color:${color}">0</span><span class="big" style="font-size:32px;color:${color}">${unit}</span></div><div class="mono" style="font-size:21px;color:var(--mute)">${sub}</div>`;
-const cells=Array.from({length:35},()=>'<div class="cell"></div>').join('');
+const cells=Array.from({length:49},()=>'<div class="cell"></div>').join('');
 document.getElementById('tiles').innerHTML=
- tile(0,'K1 AUC','S19@7500',`<div style="width:190px"><div style="height:16px;background:var(--panel2);border-radius:8px;overflow:hidden"><div class="a" data-in="S19@7500+0.15" data-fx="grow" data-d="1.2" style="height:100%;width:${(0.7773-0.5)/0.5*100}%;background:var(--teal);transform-origin:left"></div></div><div class="mono" style="display:flex;justify-content:space-between;font-size:17px;color:var(--mute);margin-top:6px"><span>0.5</span><span>1.0</span></div></div>`,cnt(0.7773,4,'S19@7500+0.15','','7,500 位申請人'))+
- tile(1,'K2 違約者進入覆核','S19@92.3',ring(0.923,'S19@92.3+0.15','var(--teal)',130),cnt(92.3,1,'S19@92.3+0.15','%','1,532 / 1,659'))+
- tile(2,'K3 核准建議中漏判','S19@92.3+0.5',ring(0.065,'S19@92.3+0.65','var(--gold)',130),cnt(6.5,1,'S19@92.3+0.65','%','127 / 1,968','var(--gold)'))+
- tile(3,'K4 附個案因子','S19@92.3+1.0',ring(1,'S19@92.3+1.15','var(--teal)',130),cnt(100,0,'S19@92.3+1.15','%','7,500 / 7,500'))+
- tile(4,'K5 模型自行決定','S19@92.3+1.5',`<div style="height:96px;overflow:hidden;border:1px solid var(--line);border-radius:6px;background:var(--panel2);padding:0 18px"><div class="big a" data-in="S19@92.3+1.6" data-fx="roll" data-n="9" data-h="96" data-d="1.4" style="font-size:72px;line-height:96px;color:var(--teal)">${[9,8,7,6,5,4,3,2,1,0].join('<br>')}</div></div>`,`<div class="big" style="font-size:40px;color:var(--teal)">次</div><div class="mono" style="font-size:21px;color:var(--mute)">0 / 7,500<br>全部由人決定</div>`)+
- tile(5,'K6 測試通過','S19@六項',`<div class="a" data-in="S19@六項+0.1" data-fx="seq" data-d="1.4" style="display:grid;grid-template-columns:repeat(7,20px);gap:6px;flex:none">${cells}</div>`,cnt(35,0,'S19@六項+0.1',' / 35','main 分支'))+
- (()=>{const seg=[["Lambda",1.23,"#22B8A7"],["S3",3.20,"#D9AC55"],["DynamoDB",2.57,"#5B8DEF"],["Athena",2.97,"#9DB0CC"]];let x=0;const W=1060;
-  const bars=seg.map((g,i)=>{const w=W*g[1]/9.97,h=`<div class="a" data-in="S20@每月+${(0.25+i*0.3).toFixed(2)}" data-fx="grow" data-d="0.5" data-sfx="tick" style="position:absolute;left:${x}px;top:0;width:${w-3}px;height:46px;background:${g[2]};transform-origin:left;color:#081426;font-family:'JBM';font-weight:700;font-size:20px;line-height:46px;padding-left:10px;white-space:nowrap;overflow:hidden">${g[1].toFixed(2)}</div><div class="a mono" data-in="S20@每月+${(0.25+i*0.3).toFixed(2)}" data-fx="fade" style="position:absolute;left:${x}px;top:54px;font-size:18px;color:var(--mute)">${g[0]}</div>`;x+=w;return h}).join('');
+ tile(0,'K1 AUC','S19@7500',`<div style="width:190px"><div style="height:16px;background:var(--panel2);border-radius:8px;overflow:hidden"><div class="a" data-in="S19@7500+0.15" data-fx="grow" data-d="1.2" style="height:100%;width:${(0.7824-0.5)/0.5*100}%;background:var(--teal);transform-origin:left"></div></div><div class="mono" style="display:flex;justify-content:space-between;font-size:17px;color:var(--mute);margin-top:6px"><span>0.5</span><span>1.0</span></div></div>`,cnt(0.7824,4,'S19@7500+0.15','','7,500 位申請人'))+
+ tile(1,'K2 違約者進入覆核','S19@90.7',ring(0.907,'S19@90.7+0.15','var(--teal)',130),cnt(90.7,1,'S19@90.7+0.15','%','1,505 / 1,659'))+
+ tile(2,'K3 核准建議中漏判','S19@90.7+0.5',ring(0.068,'S19@90.7+0.65','var(--gold)',130),cnt(6.8,1,'S19@90.7+0.65','%','154 / 2,281','var(--gold)'))+
+ tile(3,'K4 附個案因子','S19@90.7+1.0',ring(1,'S19@90.7+1.15','var(--teal)',130),cnt(100,0,'S19@90.7+1.15','%','7,500 / 7,500'))+
+ tile(4,'K5 模型自行決定','S19@90.7+1.5',`<div style="height:96px;overflow:hidden;border:1px solid var(--line);border-radius:6px;background:var(--panel2);padding:0 18px"><div class="big a" data-in="S19@90.7+1.6" data-fx="roll" data-n="9" data-h="96" data-d="1.4" style="font-size:72px;line-height:96px;color:var(--teal)">${[9,8,7,6,5,4,3,2,1,0].join('<br>')}</div></div>`,`<div class="big" style="font-size:40px;color:var(--teal)">次</div><div class="mono" style="font-size:21px;color:var(--mute)">0 / 7,500<br>全部由人決定</div>`)+
+ tile(5,'K6 測試通過','S19@六項',`<div class="a" data-in="S19@六項+0.1" data-fx="seq" data-d="1.4" style="display:grid;grid-template-columns:repeat(10,18px);gap:5px;flex:none">${cells}</div>`,cnt(49,0,'S19@六項+0.1',' / 49','全部通過'))+
+ (()=>{const seg=[["Lambda（1,024 MB）",10.40,"#22B8A7"],["S3",3.20,"#D9AC55"],["DynamoDB",2.57,"#5B8DEF"],["Athena",2.97,"#9DB0CC"]];let x=0;const W=960;
+  const bars=seg.map((g,i)=>{const w=W*g[1]/19.14,h=`<div class="a" data-in="S20@每月+${(0.25+i*0.3).toFixed(2)}" data-fx="grow" data-d="0.5" data-sfx="tick" style="position:absolute;left:${x}px;top:0;width:${w-3}px;height:46px;background:${g[2]};transform-origin:left;color:#081426;font-family:'JBM';font-weight:700;font-size:20px;line-height:46px;padding-left:10px;white-space:nowrap;overflow:hidden">${g[1].toFixed(2)}</div><div class="a mono" data-in="S20@每月+${(0.25+i*0.3).toFixed(2)}" data-fx="fade" style="position:absolute;left:${x}px;top:54px;font-size:18px;color:var(--mute)">${g[0]}</div>`;x+=w;return h}).join('');
   return `<div class="card a" data-in="S20@每月" data-fx="up" style="left:80px;top:680px;width:1760px;height:180px">
- <div class="k">每月 100 萬次評分＋覆核 · AWS Pricing Calculator（us-east-1，12 個月 US$119.64）</div>
+ <div class="k">每月 100 萬次評分＋覆核 · us-east-1 · Lambda 依 LightGBM 重算</div>
  <div style="position:absolute;left:30px;top:70px;width:${W}px;height:46px">${bars}</div>
- <div style="position:absolute;left:1150px;top:40px"><span class="k">估算</span><br><span class="big gold" style="font-size:56px">US$<span class="a" data-in="S20@估計" data-fx="count" data-to="9.97" data-dec="2" data-d="1.0">0</span></span></div>
- <div style="position:absolute;left:1440px;top:40px"><span class="k">實際花費（整個專題）</span><br><span class="big a" data-in="S20@整個" data-fx="count" data-to="7.8" data-dec="1" data-d="1.0" data-pre="US$" style="font-size:56px;color:var(--teal)">0</span></div></div>`})();
+ <div style="position:absolute;left:1060px;top:40px"><span class="k">估算</span><br><span class="big gold" style="font-size:56px">US$<span class="a" data-in="S20@估計" data-fx="count" data-to="19.14" data-dec="2" data-d="1.0">0</span></span></div>
+ <div style="position:absolute;left:1420px;top:40px"><span class="k">實際花費（整個專題）</span><br><span class="big a" data-in="S20@整個" data-fx="count" data-to="7.8" data-dec="1" data-d="1.0" data-pre="US$" style="font-size:56px;color:var(--teal)">0</span></div></div>`})();
 const ch=["測試","閘門","公平性","版本化部署","授信人員覆核"];
 document.getElementById('chain').innerHTML=ch.map((c,i)=>`<span class="a chip" data-in="S21@同一條+${(i*0.35).toFixed(2)}" data-fx="pop" data-sfx="tick" style="font-size:30px;padding:10px 22px;color:var(--ink);border-color:${i==4?'var(--gold)':'var(--teal)'}">${c}</span>`+(i<4?`<span class="a" data-in="S21@同一條+${(i*0.35+0.2).toFixed(2)}" data-fx="fade" style="color:var(--teal)">→</span>`:'')).join('');
 
