@@ -12,7 +12,7 @@ sound effects and music. Model figures come from `reports/`; cloud figures come 
 except the first full deploy (46 s), the switch-and-rollback drill (9 s) and the Athena console screenshot, which are
 from the GBM run on 2026-12-04 and are labelled as such.
 
-- Final video link (plays in the browser): **[Watch the 120 s demo](https://cdn.jsdelivr.net/gh/chinglin-k/fincloud-mlops-risk@96e5934556e240634218b5e32e9073460628a40f/docs/demo/final_demo_2min.mp4)** (1920×1080, 30 fps)
+- Final video link (plays in the browser): **[Watch the 120 s demo](https://cdn.jsdelivr.net/gh/chinglin-k/fincloud-mlops-risk@c2be779fcf852897b0337354a7eedeca455427c7/docs/demo/final_demo_2min.mp4)** (1920×1080, 30 fps)
 - Same file in the repository: [docs/demo/final_demo_2min.mp4](../demo/final_demo_2min.mp4) (GitHub shows a "View raw" download for video files)
 - How it is built: [docs/demo/src/README.md](../demo/src/README.md)
 - Version 4 (LightGBM numbers, GBM-era cloud scenes, 119 s): [watch](https://cdn.jsdelivr.net/gh/chinglin-k/fincloud-mlops-risk@fd71417db4680901ea3002678171ade32adf6731/docs/demo/final_demo_2min.mp4)
