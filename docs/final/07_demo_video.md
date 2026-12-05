@@ -1,7 +1,7 @@
 # 7. Demo video (≤ 2 minutes)
 
-**Status: done (version 5, narrated and animated, 1 min 59.6 s).** Updated on 2026-12-05 after the LightGBM champion
-was deployed to Learner Lab ([8](08_cloud_evidence.md)): three narration lines were regenerated (live on LightGBM
+**Status: done (version 5, narrated and animated, 1 min 59.7 s).** Updated on 2026-12-05 after the LightGBM champion
+was deployed to Learner Lab ([8](08_cloud_evidence.md)): six narration lines were regenerated (live on LightGBM
 version 3, the LightGBM sample case, the measured cost) and the cloud scenes now show the LightGBM run. Fixes from a
 review of version 4: the Athena database is `fincloud_risk` (was shown as `credit_db`), the S3 caption lists the real
 layers (raw / processed / curated / releases), and the fairness card shows the model owner's sign-off
@@ -25,7 +25,7 @@ from the GBM run on 2026-12-04 and are labelled as such.
 
 | Part | Tool | Notes |
 |---|---|---|
-| Narration | Microsoft Edge TTS, voice `zh-TW-HsiaoChenNeural`, rate +12%, then 1.15× | 22 lines, generated on a team member's computer (`make_fincloud_narration.py`; version 4 regenerated 8 lines and version 5 three lines with `--only`); loudness evened to −16 LUFS (`prep_voice.py`) |
+| Narration | Microsoft Edge TTS, voice `zh-TW-HsiaoChenNeural`, rate +12%, then 1.15× | 22 lines, generated on a team member's computer (`make_fincloud_narration.py`; version 4 regenerated 8 lines and version 5 six lines with `--only`); loudness evened to −16 LUFS (`prep_voice.py`) |
 | Animation | HTML/SVG scenes captured frame by frame (Playwright) and encoded with ffmpeg | Each element appears when the narration reaches its anchor word, using the word timings from TTS |
 | Subtitles | Burned in: Traditional Chinese line + English line | Taken from the script text and the real line lengths, not speech recognition |
 | Sound | A page-turn swipe at every scene change; whoosh, pop, tick, key, chime and stamp effects synthesized with numpy; short synthesized music in the intro and outro only | No third-party audio |

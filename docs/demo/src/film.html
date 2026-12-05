@@ -172,7 +172,7 @@ body.still #cap,body.still .hdr,body.still .title,body.still .pk{display:none!im
     <g class="a" data-in="S12@首次" data-fx="rot" data-rot="0,276" data-c="95,95" data-d="1.8"><line x1="95" y1="95" x2="95" y2="28" stroke="var(--gold)" stroke-width="4" stroke-linecap="round"/></g>
     <circle cx="95" cy="95" r="7" fill="var(--gold)"/><text x="95" y="180" text-anchor="middle" font-family="JBM" font-size="16" fill="var(--mute)">60 s</text></svg>
    <div><div style="display:flex;align-items:baseline;gap:10px"><span class="big a" data-in="S12@首次" data-fx="count" data-to="46" data-dec="0" data-d="1.8" style="font-size:110px;color:var(--teal);line-height:1.05">0</span><span style="font-size:40px;color:var(--teal)">秒</span></div>
-   <div style="font-size:22px;color:var(--mute);line-height:1.5">S3、Athena、DynamoDB、<br>Lambda、冒煙測試<br><span class="gold">LightGBM 上線：30 秒</span></div></div>
+   <div style="font-size:22px;color:var(--mute);line-height:1.5">S3、Athena、DynamoDB、<br>Lambda、基本測試<br><span class="gold">LightGBM 上線：30 秒</span></div></div>
   </div>
  </div>
 </section>
@@ -287,7 +287,7 @@ body.still #cap,body.still .hdr,body.still .title,body.still .pk{display:none!im
 <div id="cap"><div class="zh"></div><div class="en"></div></div>
 
 <script>
-const stages=[["開 PR","S10@PR","src/train.py"],["49 項測試","S10@49","pytest"],["重新訓練","S10@重新訓練","3 個模型"],["漂移檢查","S11@漂移","PSI"],["公平性","S11@公平性","年齡·性別"],["6 道閘門","S11@六道","promotion"],["人員核准","S12@核准","deploy.yml"],["移動 live","S12@live","冒煙測試"]];
+const stages=[["開 PR","S10@PR","src/train.py"],["49 項測試","S10@49","pytest"],["重新訓練","S10@重新訓練","3 個模型"],["漂移檢查","S11@漂移","PSI"],["公平性","S11@公平性","年齡·性別"],["6 道閘門","S11@六道","promotion"],["人員核准","S12@核准","deploy.yml"],["移動 live","S12@live","基本測試"]];
 document.getElementById('stages').innerHTML=stages.map((s,i)=>`<div class="card a" data-in="${s[1]}" data-fx="pop" data-sfx="tick" style="left:${80+i*222}px;top:250px;width:202px;height:240px;padding:20px 18px;${i>=5?'border-color:var(--gold)':''}">
  <div class="mono" style="font-size:22px;color:var(--mute)">0${i+1}</div><div style="font-size:30px;font-weight:700;margin-top:10px">${s[0]}</div>
  <div class="mono" style="font-size:20px;color:var(--mute);margin-top:6px">${s[2]}</div><div class="a ok" data-in="${s[1]}+0.6" data-fx="pop" style="font-size:38px;margin-top:10px">✓</div></div>`).join('');
