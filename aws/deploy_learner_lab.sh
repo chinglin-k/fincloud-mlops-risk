@@ -9,8 +9,8 @@ set -euo pipefail
 export AWS_PAGER=""
 MODEL_TYPE=${1:-logistic}
 case "$MODEL_TYPE" in
-  logistic|gbm|champion) ;;
-  *) echo "Usage: bash aws/deploy_learner_lab.sh [logistic|gbm|champion]" >&2; exit 2 ;;
+  logistic|gbm|lgbm|champion) ;;
+  *) echo "Usage: bash aws/deploy_learner_lab.sh [logistic|gbm|lgbm|champion]" >&2; exit 2 ;;
 esac
 if [ "$MODEL_TYPE" = champion ]; then
   MODEL_KEY=models/$(python -c "from aws.release import champion; print(champion())")_model.json

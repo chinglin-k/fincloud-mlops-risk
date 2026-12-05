@@ -20,8 +20,15 @@ def rate(numerator, denominator):
     return {"numerator": int(numerator), "denominator": int(denominator), "rate": round(numerator / denominator, 4)}
 
 
-def explanation_locality(model, frame):
-    """Compare each applicant's own top factors with one global ranking (mean |contribution|)."""
+EXPLANATION_SAMPLE = 500  # pure-Python TreeSHAP on 658 trees takes ~0.25 s per applicant
+
+
+def explanation_locality(model, frame, sample=EXPLANATION_SAMPLE, seed=42):
+    """Compare each applicant's own top factors with one global ranking (mean |contribution|).
+
+    Uses a seeded random sample of the held-out applicants; denominators are reported."""
+    if len(frame) > sample:
+        frame = frame.sample(sample, random_state=seed)
     local = [probability(model, row)[1] for row in frame[FEATURES].to_dict("records")]
     totals = Counter()
     for c in local:

@@ -1,4 +1,4 @@
-.PHONY: all data clean train drift fairness promote kpi test demo
+.PHONY: all data clean train drift fairness promote kpi test demo tune
 all: data clean train drift fairness promote
 data:
 	python -m data.fetch_data
@@ -12,6 +12,9 @@ fairness:
 	python -m src.fairness
 promote:
 	python -m src.promote
+# Offline LightGBM hyperparameter search (needs `pip install optuna`); writes config/lgbm_params.json.
+tune:
+	python -m src.tune_lgbm --minutes 15
 kpi:
 	python -m src.kpi
 test:

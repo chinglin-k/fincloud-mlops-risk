@@ -10,7 +10,7 @@ from score import FINAL_DECISIONS, review_outcome, score, validate_review
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model", choices=["logistic", "gbm"], default="logistic")
+    parser.add_argument("--model", choices=["logistic", "gbm", "lgbm"], default="logistic")
     parser.add_argument("--input", default="aws/sample_request.json")
     parser.add_argument("--officer-decision", choices=FINAL_DECISIONS,
                         help="Simulate the credit officer's final decision")

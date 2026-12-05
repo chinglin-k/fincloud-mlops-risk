@@ -24,6 +24,13 @@ RECOMMENDATIONS = {"RECOMMEND_APPROVE", "RECOMMEND_STANDARD_REVIEW", "RECOMMEND_
 LEGACY_DECISIONS = {"AUTO_APPROVE", "MANUAL_REVIEW", "MANUAL_REVIEW_HIGH_RISK"}
 
 
+# The LightGBM artifact has 658 trees (about 5 MB of JSON); TreeSHAP for one
+# application takes about 0.3 s on a full vCPU. Lambda CPU scales with memory,
+# so 1024 MB keeps a cold start plus one explanation well inside the timeout.
+LAMBDA_SIZE = {"Timeout": 30, "MemorySize": 1024}
+MODEL_KINDS = ("logistic", "gbm", "lgbm")
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -32,7 +39,7 @@ def package():
     """Stable ZIP hash: timestamps must not change the package identity."""
     stream = io.BytesIO()
     with zipfile.ZipFile(stream, "w", zipfile.ZIP_DEFLATED) as archive:
-        for name in ["lambda_function.py", "score.py"]:
+        for name in ["lambda_function.py", "score.py", "features.py"]:
             item = zipfile.ZipInfo(name, date_time=(2020, 1, 1, 0, 0, 0))
             item.compress_type = zipfile.ZIP_DEFLATED
             archive.writestr(item, (ROOT / "src" / name).read_bytes())
@@ -294,12 +301,12 @@ class Releases:
                 raise ValueError("Concurrent function code update detected")
             env = {**cfg.get("Environment", {}).get("Variables", {}), **self.model_env(record), "AUDIT_TABLE": self.audit_table}
             self.functions.update_function_configuration(FunctionName=self.function, RevisionId=cfg["RevisionId"],
-                  Environment={"Variables": env}, Runtime="python3.12", Handler="lambda_function.handler", Timeout=10)
+                  Environment={"Variables": env}, Runtime="python3.12", Handler="lambda_function.handler", **LAMBDA_SIZE)
         else:
             if not self.role_arn:
                 raise ValueError("A role ARN is required to create a new function")
             self.functions.create_function(FunctionName=self.function, Runtime="python3.12", Handler="lambda_function.handler",
-                    Role=self.role_arn, Code={"ZipFile": code}, Timeout=10,
+                    Role=self.role_arn, Code={"ZipFile": code}, **LAMBDA_SIZE,
                     Environment={"Variables": env})
             self.functions.get_waiter("function_active_v2").wait(FunctionName=self.function)
         self.publish(record, expected_code)
@@ -351,7 +358,7 @@ def main():
     parser.add_argument("--bucket")
     sub = parser.add_subparsers(dest="command", required=True)
     deploy = sub.add_parser("deploy")
-    deploy.add_argument("--model", choices=["champion", "logistic", "gbm"], default="gbm",
+    deploy.add_argument("--model", choices=["champion", *MODEL_KINDS], default="champion",
                         help="'champion' deploys the model selected by src/promote.py")
     deploy.add_argument("--baseline-input", type=Path, help="Sample for a legacy deployment with a different schema")
     rollback = sub.add_parser("rollback")
