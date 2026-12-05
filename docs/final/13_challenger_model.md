@@ -75,7 +75,7 @@ uplift against its own sampling error and applies to every future challenger.
 ## Open issues
 
 - **Age-band approval gap 9.9 pp** is better than GBM (11.0 pp) but still above 5 pp, so
-  deployment needs the model risk owner's sign-off ([10](10_compliance.md)).
+  deployment needs the model risk owner's sign-off, given on 2026-12-05 ([10](10_compliance.md)).
 - **Explanations name derived features** (for example `wsum_delay`, the recency-weighted
   months of delay). Credit officers need a glossary; the definitions are in `src/features.py`.
 - **Explanation cost**: TreeSHAP over 658 trees takes about 0.25 s per application on one
