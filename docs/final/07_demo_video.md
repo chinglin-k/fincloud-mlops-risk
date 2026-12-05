@@ -2,7 +2,7 @@
 
 **Status: done (version 5, narrated and animated, 1 min 59.7 s).** Updated on 2026-12-05 after the LightGBM champion
 was deployed to Learner Lab ([8](08_cloud_evidence.md)): six narration lines were regenerated (live on LightGBM
-version 3, the LightGBM sample case, the measured cost) and the cloud scenes now show the LightGBM run. Fixes from a
+version 3, the LightGBM sample case, the measured cost, plus S07, S12 and S22 reworded with dictionary terms) and the cloud scenes now show the LightGBM run. Fixes from a
 review of version 4: the Athena database is `fincloud_risk` (was shown as `credit_db`), the S3 caption lists the real
 layers (raw / processed / curated / releases), and the fairness card shows the model owner's sign-off
 ([10](10_compliance.md)). The rest is unchanged: animated architecture, data flow and deployment path; each kind of
