@@ -80,8 +80,9 @@ uplift against its own sampling error and applies to every future challenger.
   months of delay). Credit officers need a glossary; the definitions are in `src/features.py`.
 - **Explanation cost**: TreeSHAP over 658 trees takes about 0.25 s per application on one
   vCPU, so the Lambda now uses 1,024 MB (more CPU) and a 30 s timeout.
-- **Cloud evidence** in [8](08_cloud_evidence.md) is from the 2026-12-05 GBM release; the
-  LightGBM release has not been run in Learner Lab yet.
+- **Cloud release**: deployed to Learner Lab on 2026-12-05 as Lambda version 3
+  (`20261205T141027Z-lgbm-c74ffe3c326d`, 30 s end to end); a warm score with TreeSHAP took
+  about 0.84 s, slower than the 0.25 s measured locally ([8](08_cloud_evidence.md)).
 
 ## Reproduce
 

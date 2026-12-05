@@ -81,6 +81,12 @@ default rates, age is not an input, officers decide every case), but the 40-49 b
 routes 89.3% of its defaulters to review, just under the 90% level seen before. Added
 condition: watch the 40-49 band's default capture in the first cloud run.
 
+**Condition check (2026-12-05 cloud run):** the CloudShell retrain that was deployed as
+Lambda version 3 reproduces 89.3% (343 of 384 defaulters) for the 40-49 band and the same
+9.9 pp approval gap, so nothing moved between sign-off and deployment
+([8](08_cloud_evidence.md)). Keep watching it on real outcomes; this check only shows the
+deployed model is the one that was signed off.
+
 Sources: UCI 350 https://doi.org/10.24432/C55S3H ·
 FSC AI guideline summary (Lee and Li, 2024-07-04) https://www.leeandli.com/TW/NewslettersDetail/7287.htm ·
 AWS Taipei Region https://aws.amazon.com/blogs/aws/now-open-aws-asia-pacific-taipei-region/
