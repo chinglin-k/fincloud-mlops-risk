@@ -11,7 +11,7 @@ Last verified 2026-12-05 (Taiwan time) on `main`.
 | 4 | Midterm feedback → fix → evidence | [04_feedback_fix_evidence.md](04_feedback_fix_evidence.md) | ✓ |
 | 5 | Final architecture (Region, data flow, governance layer) | [05_architecture.md](05_architecture.md) | ✓ |
 | 6 | `main` demo runs end to end | [06_demo_runbook.md](06_demo_runbook.md) | ✓ offline · ✓ cloud (2026-12-05) |
-| 7 | Demo video ≤ 2 min (clickable link) | [07_demo_video.md](07_demo_video.md) | ✓ 119 s narrated, animated video, version 4 with LightGBM numbers (2026-12-05) |
+| 7 | Demo video ≤ 2 min (clickable link) | [07_demo_video.md](07_demo_video.md) | ✓ 119.7 s narrated, animated video, version 5 with the LightGBM cloud run (2026-12-05) |
 | 8 | Cloud evidence: Query ID, Region, S3 paths, screenshots | [08_cloud_evidence.md](08_cloud_evidence.md) | ✓ LightGBM run 2026-12-05 (Lambda v3) · GBM run kept |
 | 9 | ≥ 2 KPIs with measured results and denominators | [09_kpis.md](09_kpis.md) | ✓ |
 | 10 | Compliance: data authorization, personal data, AI guidelines, human review | [10_compliance.md](10_compliance.md) | ✓ |
