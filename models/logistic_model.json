@@ -1,6 +1,6 @@
 {
   "model_type": "logistic",
-  "version": "v20261203185839",
+  "version": "v20261205114348",
   "dataset": "UCI 350",
   "target": "default_next_month",
   "features": [
@@ -90,7 +90,7 @@
   ],
   "intercept": -1.4604975394485482,
   "thresholds": {
-    "recommend_approve_below": 0.1,
+    "recommend_approve_below": 0.05,
     "enhanced_review_from": 0.35
   }
 }

@@ -1,16 +1,59 @@
 {
   "logistic": {
     "auc": 0.7142,
-    "ks": 0.376
+    "ks": 0.376,
+    "brier": 0.1461,
+    "oof_auc": 0.7236,
+    "f1": 0.5075,
+    "f1_threshold_oof": 0.2507,
+    "accuracy": 0.8157,
+    "accuracy_threshold_oof": 0.427,
+    "test_bands": {
+      "approve_share": 0.0529,
+      "approve_default_rate": 0.0831,
+      "enhanced_share": 0.1552,
+      "enhanced_default_rate": 0.5919
+    }
   },
   "gbm": {
     "auc": 0.7773,
-    "ks": 0.4241
+    "ks": 0.4241,
+    "brier": 0.1353,
+    "oof_auc": 0.7799,
+    "f1": 0.5388,
+    "f1_threshold_oof": 0.2938,
+    "accuracy": 0.8179,
+    "accuracy_threshold_oof": 0.5226,
+    "test_bands": {
+      "approve_share": 0.2624,
+      "approve_default_rate": 0.0645,
+      "enhanced_share": 0.1735,
+      "enhanced_default_rate": 0.6034
+    }
+  },
+  "lgbm": {
+    "auc": 0.7824,
+    "ks": 0.4306,
+    "brier": 0.1343,
+    "oof_auc": 0.7895,
+    "f1": 0.5472,
+    "f1_threshold_oof": 0.2899,
+    "accuracy": 0.8193,
+    "accuracy_threshold_oof": 0.5117,
+    "test_bands": {
+      "approve_share": 0.3041,
+      "approve_default_rate": 0.0675,
+      "enhanced_share": 0.1969,
+      "enhanced_default_rate": 0.5633
+    }
   },
   "dataset": "UCI 350",
   "target": "default_next_month",
   "split": "stratified random, seed 42, test 25%",
   "n_train": 22500,
   "n_test": 7500,
-  "gbm_json_max_absolute_error": 3.885780586188048e-16
+  "lgbm_n_features": 61,
+  "lgbm_hyperparameters": "Optuna TPE search, 79 trials, 5-fold CV on the 22,500 training records only (seed 42); test set not used",
+  "gbm_json_max_absolute_error": 3.885780586188048e-16,
+  "lgbm_json_max_absolute_error": 9.71445146547012e-16
 }

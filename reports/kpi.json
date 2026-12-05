@@ -1,48 +1,48 @@
 {
   "population": "UCI 350 held-out test set (stratified 25%, seed 42)",
-  "champion": "gbm",
-  "model_version": "v20261203185839",
+  "champion": "lgbm",
+  "model_version": "v20261205114348",
   "kpi_auc": {
-    "value": 0.7773,
+    "value": 0.7824,
     "n_test": 7500,
     "defaulters": 1659
   },
   "kpi_default_capture": {
-    "numerator": 1532,
+    "numerator": 1505,
     "denominator": 1659,
-    "rate": 0.9234
+    "rate": 0.9072
   },
   "kpi_missed_defaults_among_approve_recommendations": {
-    "numerator": 127,
-    "denominator": 1968,
-    "rate": 0.0645
+    "numerator": 154,
+    "denominator": 2281,
+    "rate": 0.0675
   },
   "officer_review_workload": {
-    "numerator": 5532,
+    "numerator": 5219,
     "denominator": 7500,
-    "rate": 0.7376
+    "rate": 0.6959
   },
   "enhanced_review_share": {
-    "numerator": 1301,
+    "numerator": 1477,
     "denominator": 7500,
-    "rate": 0.1735
+    "rate": 0.1969
   },
   "explanation_locality": {
     "global_top3": [
+      "wsum_delay",
       "pay_0",
-      "limit_bal",
-      "bill_amt1"
+      "max_delay"
     ],
     "top1_differs_from_global": {
-      "numerator": 2420,
-      "denominator": 7500,
-      "rate": 0.3227
+      "numerator": 96,
+      "denominator": 500,
+      "rate": 0.192
     },
     "top3_set_differs_from_global": {
-      "numerator": 5684,
-      "denominator": 7500,
-      "rate": 0.7579
+      "numerator": 465,
+      "denominator": 500,
+      "rate": 0.93
     },
-    "distinct_top3_sets": 170
+    "distinct_top3_sets": 83
   }
 }
