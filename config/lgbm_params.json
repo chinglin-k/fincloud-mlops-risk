@@ -1,0 +1,17 @@
+{
+  "source": "Optuna TPE search, 79 trials, 5-fold CV on the 22,500 training records only (seed 42); test set not used",
+  "search_date": "2026-12-05",
+  "cv_auc": 0.7899,
+  "n_estimators": 658,
+  "n_estimators_note": "chosen by early stopping (200 rounds) inside the cross-validation",
+  "params": {
+    "learning_rate": 0.00691201015064524,
+    "num_leaves": 35,
+    "min_child_samples": 15,
+    "feature_fraction": 0.45126941342506616,
+    "bagging_fraction": 0.43423704508570893,
+    "lambda_l1": 0.6487577887694136,
+    "lambda_l2": 29.972095716781133,
+    "min_gain_to_split": 0.20886724675111146
+  }
+}

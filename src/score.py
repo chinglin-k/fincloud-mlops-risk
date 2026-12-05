@@ -6,10 +6,19 @@ confirms or overrides it (human-in-the-loop, see ``validate_review``).
 
 Explanations are local (per application), never a global feature ranking:
 - logistic: exact linear SHAP values, coef * (x - mean) / scale, in log-odds;
-- gbm: exact path-dependent TreeSHAP (Lundberg et al., 2018, Algorithm 2)
+- gbm / lgbm: exact path-dependent TreeSHAP (Lundberg et al., 2018, Algorithm 2)
   using the training sample counts stored in each tree node.
+
+The LightGBM model ("lgbm") first derives 61 behavioural features from the 19
+inputs (features.py); its factors can therefore name derived features such as
+``n_late`` or ``util_max`` as well as raw inputs.
 """
 import math
+
+try:  # flat module layout inside the Lambda package
+    from features import engineer, ENGINEERED
+except ImportError:  # repository layout (tests, training)
+    from src.features import engineer, ENGINEERED
 
 RECOMMENDATIONS = ("RECOMMEND_APPROVE", "RECOMMEND_STANDARD_REVIEW", "RECOMMEND_ENHANCED_REVIEW")
 FINAL_DECISIONS = ("APPROVE", "DECLINE", "REQUEST_MORE_INFO")
@@ -110,21 +119,38 @@ def tree_expected_value(tree):
     return sum(n["value"] * n["count"] / total for n in tree if n["leaf"])
 
 
-def probability(model, app):
-    """Return (PD, per-feature log-odds contributions for this application)."""
+def _tree_model_values(model, app):
     values = _values(model, app)
+    if model["model_type"] == "lgbm":
+        if model.get("engineered_features") != ENGINEERED:
+            raise ValueError("Model was trained on a different feature definition")
+        return model["engineered_features"], engineer(values)
+    return model["features"], values
+
+
+def margin(model, app):
+    """Raw tree-ensemble log-odds (used for export parity checks)."""
+    _, values = _tree_model_values(model, app)
+    return model["baseline"] + sum(_leaf(tree, values) for tree in model["trees"])
+
+
+def evaluate(model, app, explain=True):
+    """Return (PD, per-feature log-odds contributions, feature values used)."""
     kind = model.get("model_type", "logistic")
     contributions = {}
-    if kind == "gbm":
-        if model.get("format_version") not in (1, 2):
-            raise ValueError("Unsupported GBM format version")
+    if kind in ("gbm", "lgbm"):
+        if model.get("format_version") not in ((1, 2) if kind == "gbm" else (2,)):
+            raise ValueError("Unsupported tree model format version")
+        names, values = _tree_model_values(model, app)
         z = model["baseline"] + sum(_leaf(tree, values) for tree in model["trees"])
-        if model["format_version"] == 2:
+        if explain and model["format_version"] == 2:
             phi = [0.0] * len(values)
             for tree in model["trees"]:
                 tree_shap(tree, values, phi)
-            contributions = dict(zip(model["features"], phi))
-    elif kind == "logistic":
+            contributions = dict(zip(names, phi))
+        return _sigmoid(z), contributions, dict(zip(names, values))
+    if kind == "logistic":
+        values = _values(model, app)
         z = model["intercept"]
         for i, f in enumerate(model["features"]):
             v = values[i]
@@ -132,9 +158,14 @@ def probability(model, app):
                 v = math.log(max(v, 1.0))
             contributions[f] = model["coef"][i] * (v - model["scaler_mean"][i]) / model["scaler_scale"][i]
             z += contributions[f]
-    else:
-        raise ValueError(f"Unsupported model type: {kind}")
-    return _sigmoid(z), contributions
+        return _sigmoid(z), contributions, dict(zip(model["features"], values))
+    raise ValueError(f"Unsupported model type: {kind}")
+
+
+def probability(model, app):
+    """Return (PD, per-feature log-odds contributions for this application)."""
+    pd, contributions, _ = evaluate(model, app)
+    return pd, contributions
 
 
 def thresholds(model):
@@ -155,9 +186,9 @@ def recommend(model, pd):
 
 
 def score(model, app):
-    pd, contributions = probability(model, app)
+    pd, contributions, used = evaluate(model, app)
     ranked = sorted(contributions, key=lambda f: -abs(contributions[f]))[:TOP_N]
-    method = {"logistic": "linear_shap", "gbm": "tree_shap"}.get(model.get("model_type", "logistic"))
+    method = {"logistic": "linear_shap", "gbm": "tree_shap", "lgbm": "tree_shap"}.get(model.get("model_type", "logistic"))
     if not contributions:
         method = None  # legacy GBM artifact without node counts: no attribution is invented
     return {"model_version": model["version"], "model_type": model.get("model_type", "logistic"),
@@ -166,7 +197,7 @@ def score(model, app):
             "explanation_method": method,
             "top_factors": ranked,
             "factor_contributions": [
-                {"feature": f, "value": float(app[f]), "log_odds": round(contributions[f], 4),
+                {"feature": f, "value": round(used[f], 6), "log_odds": round(contributions[f], 4),
                  "direction": "increases_risk" if contributions[f] > 0 else "decreases_risk"}
                 for f in ranked]}
 

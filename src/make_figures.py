@@ -39,9 +39,10 @@ ax.barh(ks, vs, color=[("#c0392b" if v > .25 else C3) for v in vs]); ax.axvline(
 ax.set_title("UCI random reference/comparison PSI (not temporal drift)"); ax.set_xlabel("PSI（>0.25 告警）")
 save(fig, "fig3_drift_psi.png")
 # ROC
-y, plr, pgb = np.load("reports/test_scores.npy"); m = json.load(open("reports/metrics.json"))
+y, plr, pgb, plgbm = np.load("reports/test_scores.npy"); m = json.load(open("reports/metrics.json"))
 fig, ax = plt.subplots(figsize=(4.6, 3.8))
-for p, lab, c in [(plr, f"Logistic AUC={m['logistic']['auc']}", C1), (pgb, f"GBM AUC={m['gbm']['auc']}", C2)]:
+for p, lab, c in [(plr, f"Logistic AUC={m['logistic']['auc']}", C1), (pgb, f"GBM AUC={m['gbm']['auc']}", C2),
+                  (plgbm, f"LightGBM AUC={m['lgbm']['auc']}", C3)]:
     f, t, _ = roc_curve(y, p); ax.plot(f, t, label=lab, c=c)
 ax.plot([0, 1], [0, 1], "--", c="gray"); ax.legend(); ax.set_xlabel("偽陽性率"); ax.set_ylabel("真陽性率")
 ax.set_title(f"圖4 測試集 ROC（n={len(y):,}）"); save(fig, "fig4_roc.png")

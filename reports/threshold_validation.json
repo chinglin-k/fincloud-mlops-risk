@@ -1,0 +1,71 @@
+{
+  "reference_model": "gbm",
+  "population": "training split, 5-fold OOF",
+  "risk_appetite_approve_default_rate": 0.0638,
+  "grid": [
+    0.05,
+    0.055,
+    0.06,
+    0.065,
+    0.07,
+    0.075,
+    0.08,
+    0.085,
+    0.09,
+    0.095,
+    0.1
+  ],
+  "models": {
+    "logistic": {
+      "recommend_approve_below": 0.05,
+      "meets_risk_appetite": false,
+      "enhanced_review_from": 0.35,
+      "oof_bands": {
+        "approve_share": 0.0536,
+        "approve_default_rate": 0.0929,
+        "enhanced_share": 0.1546,
+        "enhanced_default_rate": 0.6113
+      },
+      "test_bands": {
+        "approve_share": 0.0529,
+        "approve_default_rate": 0.0831,
+        "enhanced_share": 0.1552,
+        "enhanced_default_rate": 0.5919
+      }
+    },
+    "gbm": {
+      "recommend_approve_below": 0.1,
+      "meets_risk_appetite": true,
+      "enhanced_review_from": 0.35,
+      "oof_bands": {
+        "approve_share": 0.2639,
+        "approve_default_rate": 0.0638,
+        "enhanced_share": 0.1711,
+        "enhanced_default_rate": 0.5986
+      },
+      "test_bands": {
+        "approve_share": 0.2624,
+        "approve_default_rate": 0.0645,
+        "enhanced_share": 0.1735,
+        "enhanced_default_rate": 0.6034
+      }
+    },
+    "lgbm": {
+      "recommend_approve_below": 0.1,
+      "meets_risk_appetite": true,
+      "enhanced_review_from": 0.35,
+      "oof_bands": {
+        "approve_share": 0.3107,
+        "approve_default_rate": 0.0619,
+        "enhanced_share": 0.1948,
+        "enhanced_default_rate": 0.5768
+      },
+      "test_bands": {
+        "approve_share": 0.3041,
+        "approve_default_rate": 0.0675,
+        "enhanced_share": 0.1969,
+        "enhanced_default_rate": 0.5633
+      }
+    }
+  }
+}

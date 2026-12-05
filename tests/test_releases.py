@@ -93,7 +93,8 @@ class Functions:
 
     def create_function(self, Code, Environment, **kwargs):
         self.latest = {"zip": Code["ZipFile"], "Environment": Environment, "RevisionId": self.revision(),
-                       "CodeSha256": base64.b64encode(hashlib.sha256(Code["ZipFile"]).digest()).decode()}
+                       "CodeSha256": base64.b64encode(hashlib.sha256(Code["ZipFile"]).digest()).decode(),
+                       **{k: kwargs[k] for k in ("Timeout", "MemorySize") if k in kwargs}}
         return self.get_function_configuration()
 
     def update_function_code(self, ZipFile, RevisionId, **kwargs):
@@ -104,7 +105,8 @@ class Functions:
 
     def update_function_configuration(self, Environment, RevisionId, **kwargs):
         assert RevisionId == self.latest["RevisionId"]
-        self.latest.update(Environment=Environment, RevisionId=self.revision())
+        self.latest.update(Environment=Environment, RevisionId=self.revision(),
+                           **{k: kwargs[k] for k in ("Timeout", "MemorySize") if k in kwargs})
         return self.get_function_configuration()
 
     def publish_version(self, CodeSha256, RevisionId, **kwargs):
@@ -127,9 +129,12 @@ class Functions:
         sdk = ModuleType("boto3")
         sdk.client = lambda name: self.s3
         sdk.resource = lambda name: SimpleNamespace(Table=lambda name: AuditTable(self.audit))
-        scorer = ModuleType("score")
+        scorer, features = ModuleType("score"), ModuleType("features")
         with zipfile.ZipFile(io.BytesIO(cfg["zip"])) as archive:
-            exec(archive.read("score.py"), scorer.__dict__)
+            # Load the packaged modules only, as the Lambda runtime would.
+            exec(archive.read("features.py"), features.__dict__)
+            with patch.dict("sys.modules", {"features": features}):
+                exec(archive.read("score.py"), scorer.__dict__)
             with patch.dict("sys.modules", {"boto3": sdk, "score": scorer}), patch.dict(os.environ, cfg["Environment"]["Variables"], clear=True):
                 handler = {"__name__": "release_test_handler"}
                 exec(archive.read("lambda_function.py"), handler)
@@ -198,6 +203,22 @@ def test_deploy_rollback_and_forward_restore_exact_code_and_model(system, monkey
     history = r.history()
     assert len(history["releases"]) == 2
     assert len([e for e in history["events"] if e["status"] == "succeeded"]) == 4
+
+
+def test_lightgbm_champion_release_and_rollback_to_gbm(system):
+    """The packaged Lambda (features.py included) serves the LightGBM model, and rollback restores GBM."""
+    r, functions, s3, sample = system
+    with zipfile.ZipFile(io.BytesIO(package())) as archive:
+        assert set(archive.namelist()) == {"lambda_function.py", "score.py", "features.py"}
+    gbm, _ = r.deploy("gbm", sample)
+    lgbm, result = r.deploy("lgbm", sample)
+    body = json.loads(result["body"])
+    assert body["model_type"] == "lgbm" and body["explanation_method"] == "tree_shap"
+    assert body["final_decision"] is None and len(body["factor_contributions"]) == 3
+    # CPU scales with memory: the 658-tree explanation needs more than the 128 MB default.
+    assert functions.latest["MemorySize"] == 1024 and functions.latest["Timeout"] == 30
+    restored, rolled = r.rollback()
+    assert restored == gbm and json.loads(rolled["body"])["model_type"] == "gbm"
 
 
 def test_first_managed_deploy_preserves_existing_deployment(system):

@@ -16,9 +16,10 @@ compliance / audit (read the audit trail).
 
 | Input the model owner sees | Source in the repo |
 |---|---|
-| AUC / KS of champion and challenger on 7,500 held-out applicants | `reports/metrics.json` |
+| AUC / KS / F1 / Brier of every model on 7,500 held-out applicants | `reports/metrics.json` |
+| Re-validated recommendation thresholds (training OOF) | `reports/threshold_validation.json` |
 | Fairness gaps by sex and age band, both models | `reports/fairness.json` |
-| Gate results: AUC uplift, KS, fairness non-regression, per-case explanation, JSON parity | `reports/promotion.json` |
+| Gate results: significant AUC uplift (bootstrap 95% CI), KS, approve-band default rate, fairness non-regression, per-case explanation, JSON parity | `reports/promotion.json` |
 | Fairness alerts that need explicit sign-off | `requires_sign_off` in `reports/promotion.json` |
 | Smoke test of the candidate Lambda version before the alias moves | `python -m aws.release deploy` output |
 | Release and rollback history | `python -m aws.release history` |

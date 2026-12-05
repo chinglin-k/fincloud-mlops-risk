@@ -9,7 +9,7 @@ on:
       model:
         description: "Model to deploy (champion = chosen by the promotion gate)"
         type: choice
-        options: [champion, logistic, gbm]
+        options: [champion, logistic, gbm, lgbm]
         default: champion
       mode:
         description: "full = S3 layers + Athena + DynamoDB + release; model-only = release only"

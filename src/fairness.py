@@ -17,6 +17,7 @@ from src.score import thresholds
 
 GAP_ALERT = 0.05
 SEX = {1: "male", 2: "female"}
+KINDS = ("logistic", "gbm", "lgbm")
 AGE_BINS, AGE_LABELS = [0, 29, 39, 49, 200], ["<30", "30-39", "40-49", "50+"]
 
 
@@ -45,7 +46,7 @@ def report(pred_csv="data/curated/test_predictions.csv", attrs_csv="data/curated
     frame["age_band"] = pd.cut(frame["age"], AGE_BINS, labels=AGE_LABELS)
     result = {"population": "held-out test set", "n": int(len(frame)), "gap_alert_threshold": GAP_ALERT,
               "note": "Sensitive attributes are used only for monitoring, never as model inputs.", "models": {}}
-    for kind in ["logistic", "gbm"]:
+    for kind in (k for k in KINDS if f"pd_{k}" in frame):
         approve_below, _ = thresholds(json.loads(Path(models, f"{kind}_model.json").read_text()))
         per_attr = {a: group_metrics(frame, f"pd_{kind}", approve_below, a) for a in ["sex", "age_band"]}
         alerts = [f"{a}.{m}" for a, r in per_attr.items() for m, g in r["gaps"].items() if g["status"] == "ALERT"]
