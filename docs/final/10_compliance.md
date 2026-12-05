@@ -22,7 +22,7 @@
 
 ## Known gaps
 
-- Age-band approval-recommendation gap is 9.9 pp for the LightGBM champion (GBM 11.0 pp), still > 5 pp. The GBM sign-off below does not cover LightGBM; a new sign-off is needed before its cloud release.
+- Age-band approval-recommendation gap is 9.9 pp for the LightGBM champion (GBM 11.0 pp), still > 5 pp. The model owner signed off on the LightGBM ALERT on 2026-12-05 (see below).
 - Recommendation bands (0.10 / 0.35) are demo values, not calibrated credit policy. Since 2026-12-05 each new model's approve band is re-validated against the champion's approve-band default rate on training OOF predictions ([13](13_challenger_model.md)).
 - CloudTrail data events, KMS keys and VPC endpoints are design-only in Learner Lab.
 
@@ -56,11 +56,15 @@ Conditions: keep the ALERT visible in every promotion report; re-check after any
 threshold change; before production, test whether the gap remains after controlling
 for repayment history, and agree calibrated recommendation bands with credit policy.
 
-## LightGBM champion (2026-12-05): sign-off pending
+## LightGBM champion (2026-12-05): signed off
+
+**Decision (2026-12-05, model owner):** accept the age-band ALERT for the Learner Lab
+demo deployment of the LightGBM champion, on the same terms and conditions as the GBM
+sign-off above. Not accepted for any production use without recalibration.
 
 The promotion gate found no fairness regression against GBM, but the absolute age-band
-ALERT remains, so `reports/promotion.json` lists it under `requires_sign_off` and
-`deploy.yml` will not run until the model risk owner ticks the box.
+ALERT remains, so `reports/promotion.json` still lists it under `requires_sign_off`:
+whoever runs `deploy.yml` must tick the sign-off box, which this decision authorises.
 
 Held-out test set, LightGBM champion (`reports/fairness.json`):
 
@@ -74,7 +78,8 @@ Held-out test set, LightGBM champion (`reports/fairness.json`):
 Approval gap 9.9 pp (GBM 11.0 pp); default-capture gap 3.4 pp (GBM 4.5 pp); sex
 approval gap 1.1 pp. The same reasoning as for GBM applies (rates follow observed
 default rates, age is not an input, officers decide every case), but the 40-49 band now
-routes 89.3% of its defaulters to review, just under the 90% level seen before.
+routes 89.3% of its defaulters to review, just under the 90% level seen before. Added
+condition: watch the 40-49 band's default capture in the first cloud run.
 
 Sources: UCI 350 https://doi.org/10.24432/C55S3H ·
 FSC AI guideline summary (Lee and Li, 2024-07-04) https://www.leeandli.com/TW/NewslettersDetail/7287.htm ·
