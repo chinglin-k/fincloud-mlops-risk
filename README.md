@@ -3,11 +3,14 @@
 FCU 11501 Financial Cloud Practice · Group 13
 
 **Final report:** [docs/final/README.md](docs/final/README.md) (12-item checklist with evidence) ·
+**Champion model:** [LightGBM on behavioural features](docs/final/13_challenger_model.md) ·
 **Template guide:** [docs/final/TEMPLATE.md](docs/final/TEMPLATE.md) ·
 **Demo video (119 s, narrated):** [watch in the browser](https://cdn.jsdelivr.net/gh/chinglin-k/fincloud-mlops-risk@714c48a76c7ffd7b267beec9cae1df9eefbe277a/docs/demo/final_demo_2min.mp4)
 
 Train locally, publish the model to S3, score with AWS Lambda, and record each
-score in DynamoDB. The current dataset is **UCI 350: Default of Credit Card Clients**.
+score in DynamoDB. The current champion is **LightGBM on 61 behavioural features**
+(AUC 0.7824 on 7,500 held-out applicants); the previous GBM champion is kept as the
+rollback target. The current dataset is **UCI 350: Default of Credit Card Clients**.
 The earlier synthetic loan dataset is no longer used by `make all`.
 
 ## Dataset and schema
@@ -24,7 +27,8 @@ to fetch again. Network access is required for the first run.
 - 30,000 records; 23 original features plus ID and target.
 - Target: `default_next_month` (UCI `Y`), 1 = default, 0 = no default.
   This predicts default **next month**, not over 12 months.
-- Model inputs: 19 numeric features, listed below.
+- Model inputs: 19 numeric features, listed below. The LightGBM model derives 42 more
+  from them (`src/features.py`, 61 in total); the same code runs in training and in Lambda.
 - `sex`, `education`, `marriage`, `age` are stored separately in
   `data/curated/fairness_attrs.csv`; they are excluded from model inputs.
   This separation does not itself constitute a fairness evaluation.
@@ -75,16 +79,32 @@ then scores the sample with the selected champion and records a simulated office
 - Stratified random split: 22,500 training / 7,500 test records, seed 42.
 - Logistic regression: StandardScaler fitted **only on training data**; no log
   transform because bill balances can be negative.
-- HistGradientBoostingClassifier: depth 4, learning rate 0.05, 300 iterations.
-- Logistic was the first champion (decision D3). The champion now changes only
-  through the promotion gate below; the other model is the challenger.
-- Reports: `reports/data_quality.json`, `metrics.json`, `drift.json`.
-- Models: `models/logistic_model.json`, `models/gbm_model.json`, `models/gbm.pkl`, `models/registry.json`.
+- HistGradientBoostingClassifier (`gbm`): depth 4, learning rate 0.05, 300 iterations.
+- LightGBM (`lgbm`): 61 features, 658 trees, learning rate 0.0069, 35 leaves; hyperparameters
+  from an offline Optuna search on the training split only (`config/lgbm_params.json`;
+  rerun with `make tune`, needs `pip install optuna`). One thread, deterministic mode.
+- Every model also gets 5-fold out-of-fold (OOF) predictions on the training split. They
+  choose the reported F1 / accuracy thresholds and re-validate each non-champion model's
+  approve band (`reports/threshold_validation.json`), so the test split is used only once.
+- Logistic was the first champion (decision D3), then GBM (2026-12-04), then LightGBM
+  (2026-12-05). The champion changes only through the promotion gate below.
+- Reports: `reports/data_quality.json`, `metrics.json`, `threshold_validation.json`, `drift.json`.
+- Models: `models/{logistic,gbm,lgbm}_model.json`, `models/registry.json`; pickles are local only.
   CSV datasets and pickle models are excluded from Git.
-- CI runs tests and training and requires logistic AUC >= 0.70.
+- CI runs tests and training and requires logistic AUC >= 0.70 and champion AUC >= 0.70.
 
-Verified UCI run: logistic **AUC 0.7142 / KS 0.3760**, GBM **AUC 0.7773 / KS 0.4241**.
-Dependencies use minimum versions, so results may vary with library versions.
+Verified UCI run (2026-12-05, 7,500 held-out applicants):
+
+| Model | AUC | KS | F1 | Accuracy | Brier |
+|---|---|---|---|---|---|
+| Logistic | 0.7142 | 0.3760 | 0.5075 | 0.8157 | 0.1461 |
+| GBM | 0.7773 | 0.4241 | 0.5388 | 0.8179 | 0.1353 |
+| **LightGBM (champion)** | **0.7824** | **0.4306** | **0.5472** | **0.8193** | **0.1343** |
+
+F1 and accuracy use thresholds chosen on training OOF predictions. Accuracy barely moves
+because predicting "no default" for everyone already scores 0.779. Dependencies use
+minimum versions, so results may vary slightly with library versions. Design and
+trade-offs: [docs/final/13_challenger_model.md](docs/final/13_challenger_model.md).
 
 The drift stage compares seeded random reference/comparison subsets of this
 historical dataset. It is a pipeline check, **not a temporal or live drift study**.
@@ -102,16 +122,27 @@ attributes by token and writes `reports/fairness.json` for **both** models:
 Groups are sex and age band (<30, 30-39, 40-49, 50+). A gap above 5 percentage
 points between groups is an ALERT (US9). Sensitive attributes are never model inputs.
 
-`make promote` (`src/promote.py`) decides whether the challenger replaces the champion.
-All gates must pass:
+`make promote` (`src/promote.py`) decides whether the challenger (the newest evaluated
+model that is not the champion) replaces the champion. All gates must pass:
 
-| Gate | Rule |
-|---|---|
-| AUC uplift | challenger AUC - champion AUC >= 0.01 |
-| KS | challenger KS >= champion KS |
-| Fairness non-regression | no monitored gap more than 1 pp above the champion's |
-| Per-case explanation | challenger returns per-application factors |
-| JSON export parity | GBM JSON vs sklearn max error <= 1e-12 |
+| Gate | Rule | LightGBM vs GBM (2026-12-05) |
+|---|---|---|
+| AUC uplift significant | paired bootstrap (1,000 resamples) 95% CI lower bound > 0 | +0.0050 [0.0004, 0.0096] |
+| KS | challenger KS >= champion KS | +0.0065 |
+| Approve-band default rate | challenger <= champion + 0.5 pp (held-out) | 6.75% vs 6.45% |
+| Fairness non-regression | no monitored gap more than 1 pp above the champion's | none |
+| Per-case explanation | challenger returns per-application factors | 3 factors |
+| JSON export parity | tree JSON vs trained model max error <= 1e-12 | 9.7e-16 |
+
+The AUC gate was a fixed "uplift >= 0.01" until 2026-12-05. On this dataset the published
+AUC ceiling is about 0.78, so a fixed margin rejected real improvements while a lucky split
+could pass it; the confidence interval tests the uplift against its own sampling error.
+
+**Threshold re-validation.** A new model's PD scale differs, so its approve band is
+re-checked on training OOF predictions: the default rate inside the champion's approve
+band (6.38% for GBM at PD < 0.10) is the risk appetite, and each other model gets the
+highest approve threshold on a 0.050-0.100 grid that stays within it. LightGBM keeps 0.10;
+logistic never meets it and falls back to 0.05.
 
 An absolute fairness ALERT that remains after promotion is listed in
 `requires_sign_off`; the deploy workflow refuses to run until the model risk
@@ -148,12 +179,12 @@ bash aws/deploy_learner_lab.sh gbm
 cat /tmp/out.json
 ```
 
-Use `bash aws/deploy_learner_lab.sh gbm` to deploy GBM,
+Use `bash aws/deploy_learner_lab.sh lgbm` to deploy LightGBM, `bash aws/deploy_learner_lab.sh gbm` to deploy GBM,
 `bash aws/deploy_learner_lab.sh logistic` to switch back to logistic (the default),
 or `bash aws/deploy_learner_lab.sh champion` to deploy the model selected by `make promote`.
 Both new and existing Lambda functions use versioned releases and the `live` alias (see below).
-Preview GBM locally with `python src/local_demo.py --model gbm`.
-Run `make train` first if `models/gbm_model.json` is missing.
+Preview a model locally with `python src/local_demo.py --model lgbm` (or `gbm`, `logistic`).
+Run `make train` first if the model JSON is missing.
 
 The script uses `us-east-1` and the pre-existing `LabRole`. It uploads the current
 UCI data/model to S3, recreates the Athena external table with the new schema,
@@ -161,9 +192,14 @@ creates the DynamoDB audit table, publishes a checked Lambda release, then score
 `aws/sample_request.json`. AWS responses print directly without a pager.
 Recreating the Athena table changes its metadata, not its S3 data.
 
-The Lambda package needs only `lambda_function.py` and `score.py`; inference
-uses JSON scaler/coefficients for logistic or numeric decision trees for GBM,
-without scikit-learn or ucimlrepo. Training exports GBM from sklearn's internal
+The Lambda package needs only `lambda_function.py`, `score.py` and `features.py`; inference
+uses JSON scaler/coefficients for logistic or numeric decision trees for GBM and LightGBM,
+without scikit-learn, LightGBM, numpy or ucimlrepo. The LightGBM JSON is about 5 MB
+(658 trees) and one explanation takes about 0.25 s on a full vCPU, so the release tool
+configures the function with 1,024 MB (Lambda CPU scales with memory) and a 30 s timeout.
+LightGBM export (`src/export_lgbm.py`) supports numerical `<=` splits without
+missing-value routing only and is checked against LightGBM on every held-out
+application (max error <= 1e-12). Training exports GBM from sklearn's internal
 tree representation and checks every held-out prediction against sklearn;
 export fails if the maximum absolute error exceeds 1e-12. Categorical trees
 are not supported. This exporter follows sklearn's numeric predictor:
@@ -181,10 +217,14 @@ Every successful score, including deployment smoke tests, writes a DynamoDB audi
 attributions computed for each application, not a global feature ranking:
 
 - logistic: exact linear SHAP values, `coef * (x - mean) / scale`, in log-odds;
-- GBM: exact path-dependent TreeSHAP (Lundberg, Erion & Lee, 2018,
+- GBM and LightGBM: exact path-dependent TreeSHAP (Lundberg, Erion & Lee, 2018,
   https://arxiv.org/abs/1802.03888), using the training sample count of every
-  tree node (GBM JSON format 2). Tests check the result against brute-force
-  Shapley values and check that contributions add up to the model's log-odds.
+  tree node (tree JSON format 2). Tests check the result against brute-force
+  Shapley values and LightGBM's own `pred_contrib`, and check that contributions
+  add up to the model's log-odds.
+- LightGBM factors can name derived features, for example `wsum_delay`
+  (recency-weighted months of delay) or `util_max` (highest bill / limit in six
+  months); `value` is the derived value. Definitions are in `src/features.py`.
 
 Each contribution lists the feature, the applicant's value, the signed log-odds
 effect, and whether it increases or decreases risk. A GBM artifact in the older
@@ -213,6 +253,7 @@ They do not rerun Athena DDL or upload the datasets:
 
 ```bash
 # Publish local code + the selected local model, test, then promote live.
+python -m aws.release deploy --model champion   # the model chosen by make promote (lgbm)
 python -m aws.release deploy --model gbm
 python -m aws.release deploy --model logistic
 

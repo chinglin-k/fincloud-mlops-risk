@@ -17,8 +17,29 @@ most one officer review call per scored case (upper bound: every case is reviewe
 | Athena | 20 queries / day, 1 GB scanned each | 2.97 |
 | **Total** | | **9.97** (12 months 119.64) |
 
-200 ms per request is conservative: GBM + TreeSHAP scoring measured locally at about 9 ms
-(129 trees), so it already covers the explanation cost.
+200 ms per request was conservative for GBM: GBM + TreeSHAP scoring measured locally at
+about 9 ms, so it already covered the explanation cost.
+
+### LightGBM champion (2026-12-05): recomputed Lambda line
+
+LightGBM has 658 deeper trees. One score with TreeSHAP takes about **0.25 s on one vCPU**
+(measured locally), and Lambda CPU is proportional to memory, so the function now runs
+with 1,024 MB. For CPU-bound work the cost per score is roughly the same at any memory
+size; only the duration changes.
+
+| Lambda input | GBM design (calculator) | LightGBM (formula) |
+|---|---|---|
+| Scores | 1,000,000 × 200 ms × 128 MB | 1,000,000 × 500 ms × 1,024 MB = 500,000 GB-s |
+| Officer reviews | 1,000,000 × 200 ms × 128 MB | 1,000,000 × 100 ms × 1,024 MB = 100,000 GB-s |
+| Compute at US$0.0000166667 per GB-s | 0.83 | 10.00 |
+| Requests at US$0.20 per million | 0.40 | 0.40 |
+| **Lambda total** | **1.23** | **10.40** |
+| **Monthly total** (S3, DynamoDB, Athena unchanged) | **9.97** | **19.14** |
+
+The LightGBM figure uses AWS's published Lambda prices (https://aws.amazon.com/lambda/pricing/),
+not a new calculator link; the 500 ms per score assumes about 0.58 vCPU at 1,024 MB plus the
+DynamoDB write. The extra ~US$9 per million scores buys +4.2 pp approve recommendations at
+almost the same default rate inside the approve band ([13](13_challenger_model.md)).
 
 ### Change from the midterm estimate
 
@@ -34,7 +55,7 @@ most one officer review call per scored case (upper bound: every case is reviewe
 
 | Limit | Learner Lab | This project |
 |---|---|---|
-| Budget | Actual Learner Lab spend for the whole project: **US$7.8** (lab panel after the final run, 2026-12-05); spending the whole lab budget deactivates the account and loses all work | Demo usage is a few hundred requests; the production-scale estimate (US$9.97 / month) is a design figure, not lab spend |
+| Budget | Actual Learner Lab spend for the whole project: **US$7.8** (lab panel after the final run, 2026-12-05); spending the whole lab budget deactivates the account and loses all work | Demo usage is a few hundred requests; the production-scale estimates (US$9.97 / month for GBM, about US$19.14 for LightGBM) are design figures, not lab spend |
 | Region | Lab region us-east-1 | All resources in us-east-1 |
 | IAM | Cannot create or modify IAM roles or policies; `LabRole` provided | Lambda uses `LabRole`; the release tool creates no roles |
 | Session | Timer per session; resources persist between sessions, credentials expire | Deploy secrets must be refreshed per session; resources are serverless, so nothing idles |

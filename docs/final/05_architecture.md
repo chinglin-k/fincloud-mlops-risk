@@ -31,7 +31,7 @@ flowchart LR
 ```
 
 1. **Ingest**: `data/fetch_data.py` downloads UCI 350; `src/clean.py` writes raw → processed → curated; IDs become salted SHA-256 tokens; sex, education, marriage and age go to a separate fairness file.
-2. **Train and gate**: `ci.yml` runs tests, trains logistic and GBM, checks drift, fairness and the promotion gate.
+2. **Train and gate**: `ci.yml` runs tests, trains logistic, GBM and LightGBM (61 behavioural features from `src/features.py`), checks drift, fairness and the promotion gate.
 3. **Release**: `aws.release deploy --model champion` stores the model and ZIP under `releases/` with a manifest, publishes a Lambda version, smoke-tests it, then moves the `live` alias; failures restore the previous alias.
 4. **Score**: callers invoke `risk-score:live`; the response is PD + recommendation + per-case factors; an audit record is written as pending.
 5. **Review**: the credit officer sends the review action; the audit record becomes `REVIEWED` with the final decision, officer ID, reason and outcome.
