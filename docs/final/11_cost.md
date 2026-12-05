@@ -41,6 +41,13 @@ not a new calculator link; the 500 ms per score assumes about 0.58 vCPU at 1,024
 DynamoDB write. The extra ~US$9 per million scores buys +4.2 pp approve recommendations at
 almost the same default rate inside the approve band ([13](13_challenger_model.md)).
 
+**Measured in Learner Lab (2026-12-05, [8](08_cloud_evidence.md)):** a warm score took
+831-843 ms, not 500 ms, and an officer review update 15 ms. At 840 ms per score (and the
+100 ms review assumption kept) the compute line becomes 940,000 GB-s = US$15.67, so the
+Lambda line is about US$16.07 and the monthly total about **US$24.81** (US$297.72 a year).
+Keep US$19.14 as the design target only if TreeSHAP is trimmed (for example explaining
+just the enhanced-review cases); otherwise budget the measured figure.
+
 ### Change from the midterm estimate
 
 | | Midterm (2026-11-04) | Final (2026-12-05) |

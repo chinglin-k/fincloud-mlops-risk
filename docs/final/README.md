@@ -12,12 +12,12 @@ Last verified 2026-12-05 (Taiwan time) on `main`.
 | 5 | Final architecture (Region, data flow, governance layer) | [05_architecture.md](05_architecture.md) | ✓ |
 | 6 | `main` demo runs end to end | [06_demo_runbook.md](06_demo_runbook.md) | ✓ offline · ✓ cloud (2026-12-05) |
 | 7 | Demo video ≤ 2 min (clickable link) | [07_demo_video.md](07_demo_video.md) | ✓ 119 s narrated, animated video, version 4 with LightGBM numbers (2026-12-05) |
-| 8 | Cloud evidence: Query ID, Region, S3 paths, screenshots | [08_cloud_evidence.md](08_cloud_evidence.md) | ✓ final run 2026-12-05 |
+| 8 | Cloud evidence: Query ID, Region, S3 paths, screenshots | [08_cloud_evidence.md](08_cloud_evidence.md) | ✓ LightGBM run 2026-12-05 (Lambda v3) · GBM run kept |
 | 9 | ≥ 2 KPIs with measured results and denominators | [09_kpis.md](09_kpis.md) | ✓ |
 | 10 | Compliance: data authorization, personal data, AI guidelines, human review | [10_compliance.md](10_compliance.md) | ✓ |
 | 11 | Pricing Calculator monthly cost (USD) vs Learner Lab limits | [11_cost.md](11_cost.md) | ✓ GBM design US$9.97 / month · LightGBM recomputed US$19.14 / month |
 | 12 | Well-Architected six pillars + burndown | [12_well_architected.md](12_well_architected.md) | ✓ (burndown updates daily) |
-| 13 | Challenger model: LightGBM promoted to champion (2026-12-05) | [13_challenger_model.md](13_challenger_model.md) | ✓ offline · △ cloud release not yet run |
+| 13 | Challenger model: LightGBM promoted to champion (2026-12-05) | [13_challenger_model.md](13_challenger_model.md) | ✓ offline · ✓ deployed to Learner Lab (Lambda v3) |
 
 Midterm mandatory fixes: F1 recommendation + officer review ✓, F2 per-case explanation ✓,
 F3 drift detection as validation, not performance ✓ (see item 4).

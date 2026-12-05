@@ -1,0 +1,174 @@
+{
+  "collected_at_utc": "2026-12-05T14:11:17+00:00",
+  "region": "us-east-1",
+  "bucket": "fincloud-mlops-risk-975049908408",
+  "s3_paths": [
+    "s3://fincloud-mlops-risk-975049908408/curated/features/features.csv",
+    "s3://fincloud-mlops-risk-975049908408/processed/applications/applications.csv",
+    "s3://fincloud-mlops-risk-975049908408/raw/applications/uci_credit_card.csv"
+  ],
+  "release_manifests": [
+    "s3://fincloud-mlops-risk-975049908408/releases/risk-score/live/20261204T162433Z-gbm-7e7666aca28d/manifest.json",
+    "s3://fincloud-mlops-risk-975049908408/releases/risk-score/live/20261204T162510Z-logistic-7fe4aab73910/manifest.json",
+    "s3://fincloud-mlops-risk-975049908408/releases/risk-score/live/20261205T141027Z-lgbm-c74ffe3c326d/manifest.json"
+  ],
+  "s3_versioning": "Enabled",
+  "s3_encryption": "AES256",
+  "athena": {
+    "row_count_and_default_rate": {
+      "query_execution_id": "f4f8f74a-290f-406c-a6ea-3139b4135617",
+      "state": "SUCCEEDED",
+      "sql": "SELECT COUNT(*) AS n, SUM(default_next_month) AS defaults, ROUND(AVG(default_next_month) * 100, 2) AS default_rate_pct FROM fincloud_risk.features",
+      "rows": [
+        [
+          "n",
+          "defaults",
+          "default_rate_pct"
+        ],
+        [
+          "30000",
+          "6636",
+          "22.12"
+        ]
+      ],
+      "data_scanned_bytes": 2938291,
+      "engine_ms": 766,
+      "output_location": "s3://fincloud-mlops-risk-975049908408-athena-results/evidence/f4f8f74a-290f-406c-a6ea-3139b4135617.csv"
+    },
+    "default_rate_by_latest_repayment_status": {
+      "query_execution_id": "86b81157-1c5a-4bd2-89b3-c634ecb47ba0",
+      "state": "SUCCEEDED",
+      "sql": "SELECT pay_0, COUNT(*) AS n, ROUND(AVG(default_next_month) * 100, 2) AS default_rate_pct FROM fincloud_risk.features GROUP BY pay_0 ORDER BY pay_0",
+      "rows": [
+        [
+          "pay_0",
+          "n",
+          "default_rate_pct"
+        ],
+        [
+          "-2.0",
+          "2759",
+          "13.23"
+        ],
+        [
+          "-1.0",
+          "5686",
+          "16.78"
+        ],
+        [
+          "0.0",
+          "14737",
+          "12.81"
+        ],
+        [
+          "1.0",
+          "3688",
+          "33.95"
+        ],
+        [
+          "2.0",
+          "2667",
+          "69.14"
+        ],
+        [
+          "3.0",
+          "322",
+          "75.78"
+        ],
+        [
+          "4.0",
+          "76",
+          "68.42"
+        ],
+        [
+          "5.0",
+          "26",
+          "50.0"
+        ],
+        [
+          "6.0",
+          "11",
+          "54.55"
+        ],
+        [
+          "7.0",
+          "9",
+          "77.78"
+        ],
+        [
+          "8.0",
+          "19",
+          "57.89"
+        ]
+      ],
+      "data_scanned_bytes": 2938291,
+      "engine_ms": 473,
+      "output_location": "s3://fincloud-mlops-risk-975049908408-athena-results/evidence/86b81157-1c5a-4bd2-89b3-c634ecb47ba0.csv"
+    }
+  },
+  "lambda_alias": {
+    "name": "live",
+    "function_version": "3",
+    "description": "{\"release_id\":\"20261205T141027Z-lgbm-c74ffe3c326d\",\"previous_release_id\":\"20261204T162433Z-gbm-7e7666aca28d\"}"
+  },
+  "score": {
+    "executed_version": "3",
+    "response": {
+      "model_version": "v20261205140812-lgbm",
+      "model_type": "lgbm",
+      "pd": 0.7395,
+      "recommendation": "RECOMMEND_ENHANCED_REVIEW",
+      "review_status": "PENDING_OFFICER_REVIEW",
+      "final_decision": null,
+      "explanation_method": "tree_shap",
+      "top_factors": [
+        "wsum_delay",
+        "pay_0",
+        "sum_delay"
+      ],
+      "factor_contributions": [
+        {
+          "feature": "wsum_delay",
+          "value": 2.0,
+          "log_odds": 0.686,
+          "direction": "increases_risk"
+        },
+        {
+          "feature": "pay_0",
+          "value": 2.0,
+          "log_odds": 0.3763,
+          "direction": "increases_risk"
+        },
+        {
+          "feature": "sum_delay",
+          "value": 12.0,
+          "log_odds": 0.2133,
+          "direction": "increases_risk"
+        }
+      ],
+      "request_id": "213ee286-f37c-4481-9e2c-d3e52349964e",
+      "release_id": "20261205T141027Z-lgbm-c74ffe3c326d",
+      "lambda_version": "3"
+    }
+  },
+  "officer_review": {
+    "response": {
+      "request_id": "213ee286-f37c-4481-9e2c-d3e52349964e",
+      "review_status": "REVIEWED",
+      "final_decision": "DECLINE",
+      "review_outcome": "DECIDED_AFTER_REVIEW"
+    },
+    "audit_before": {
+      "review_status": "PENDING_OFFICER_REVIEW",
+      "recommendation": "RECOMMEND_ENHANCED_REVIEW",
+      "final_decision": null
+    },
+    "audit_after": {
+      "review_status": "REVIEWED",
+      "recommendation": "RECOMMEND_ENHANCED_REVIEW",
+      "final_decision": "DECLINE",
+      "officer_id": "officer-demo",
+      "review_outcome": "DECIDED_AFTER_REVIEW"
+    }
+  }
+}

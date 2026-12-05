@@ -21,7 +21,7 @@ Secondary measurements:
 - Trade-off of the switch: approve recommendations rise from 1,968 to 2,281 (+4.2 pp) while the default rate inside the approve band moves from 6.45% to 6.75% (within the 0.5 pp gate); default capture falls from 92.3% to 90.7%, still above target.
 - Officer workload: 5,219 / 7,500 (69.6%) recommended for standard or enhanced review (GBM 73.8%); 1,477 / 7,500 (19.7%) enhanced.
 - Fairness: age-band approval-recommendation gap 9.9 pp (LightGBM) and 11.0 pp (GBM) vs 5 pp threshold, so **not met**; sign-off required (`reports/fairness.json`).
-- Deployment lead time in Learner Lab (2026-12-05 run): first full deploy of the then-champion GBM (S3 layers, Athena, DynamoDB, Lambda release, smoke test) **46 s** measured with `date`; challenger switch plus rollback finished within **9 s** of the challenger manifest timestamp (16:25:10 to 16:25:19 UTC, see `docs/final/08_cloud_evidence.md`). Midterm run on 2026-11-04 took about 3 minutes end to end.
+- Deployment lead time in Learner Lab (2026-12-05 run): first full deploy of the then-champion GBM (S3 layers, Athena, DynamoDB, Lambda release, smoke test) **46 s** measured with `date`; challenger switch plus rollback finished within **9 s** of the challenger manifest timestamp (16:25:10 to 16:25:19 UTC, see `docs/final/08_cloud_evidence.md`). Midterm run on 2026-11-04 took about 3 minutes end to end. LightGBM champion release (2026-12-05 22:10 Taiwan time): **30 s** for the same script, with the stack already in place.
 
 ## Validation checks (not performance results)
 
