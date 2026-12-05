@@ -105,7 +105,7 @@ def main():
         s = int(t * SR); e = min(len(mix), s + len(y)); mix[s:e] += g * y[:e - s]
     first, last = tl["lines"][0]["start"], tl["lines"][-1]["end"]
     put(music(first + 0.3, fade_out=1.0), 0.0, 0.9)          # intro, ends as narration starts
-    put(music(total - last + 0.2, fade_in=0.6, fade_out=2.5), last - 0.2, 0.9)  # outro
+    put(music(total - last + 0.2, fade_in=0.4, fade_out=1.6), last - 0.2, 0.9)  # outro
     for t, kind in json.loads(pathlib.Path(a.sfx).read_text()):
         put(SFX[kind](), t, 0.55 if kind in ("tick", "key") else 0.7)
     if a.voice_dir:

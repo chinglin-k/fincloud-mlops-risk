@@ -22,7 +22,7 @@ Fonts: Noto Sans TC (SIL OFL 1.1) and JetBrains Mono (SIL OFL 1.1); copy the TTF
 If only the Noto Sans CJK collection is available (e.g. the Debian/Ubuntu `fonts-noto-cjk` package), extract the TC face with fontTools.
 
 ```bash
-cp ../../final/evidence/img/{lambda_versions,s3_bucket_layers,athena_recent_queries}.jpg .
+cp ../../final/evidence/img/{lambda_versions_lgbm,s3_bucket_layers,athena_recent_queries,dynamodb_reviewed_item_lgbm}.jpg .
 python3 prep_voice.py --src narr/mp3 --out narr/voice48 --durations narr/durations.json --tempo 1.15
 python3 build.py --out timeline.js --timings narr/timings.json --durations narr/durations.json --tempo 1.15
 node render.js . /tmp/silent.mp4 --only-meta          # writes timeline.json, sfx.json
