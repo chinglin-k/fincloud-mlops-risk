@@ -2,9 +2,13 @@
 
 ## Monthly estimate (USD)
 
-AWS Pricing Calculator, us-east-1, re-run 2026-12-05 (Taiwan time) with the final design:
+AWS Pricing Calculator, us-east-1, LightGBM champion with the Lambda duration measured in
+Learner Lab (2026-12-06, Taiwan time): **US$24.81 / month, US$297.72 for 12 months**
+https://calculator.aws/#/estimate?id=11b5cc8efcdf8134cce29a68780d9048d471798c
+(screenshot: [08_pricing_calculator_lgbm.jpg](../img/08_pricing_calculator_lgbm.jpg)).
+The table below is the earlier GBM design estimate (2026-12-05):
 https://calculator.aws/#/estimate?id=4d0ab7ed6650aa67d861825125a5d6bab6712437
-(screenshot: [07_pricing_calculator_final.jpg](../img/07_pricing_calculator_final.jpg))
+(screenshot: [07_pricing_calculator_final.jpg](../img/07_pricing_calculator_final.jpg)).
 
 Assumptions: 1,000,000 scoring requests per month, each writing one audit record, and at
 most one officer review call per scored case (upper bound: every case is reviewed).
@@ -36,8 +40,10 @@ size; only the duration changes.
 | **Lambda total** | **1.23** | **10.40** | **16.07** |
 | **Monthly total** (S3, DynamoDB, Athena unchanged) | **9.97** | 19.14 | **24.81** (12 months **297.72**) |
 
-The LightGBM figures use AWS's published Lambda prices (https://aws.amazon.com/lambda/pricing/),
-not a new calculator link. The first estimate assumed 500 ms per score (about 0.58 vCPU at
+The measured column is in the calculator as one Lambda line: 2,000,000 requests at an average
+470 ms ((840 + 100) / 2) with 1,024 MB, which is the same 940,000 GB-s and gives US$16.07
+([estimate 11b5cc8e…](https://calculator.aws/#/estimate?id=11b5cc8efcdf8134cce29a68780d9048d471798c);
+prices: https://aws.amazon.com/lambda/pricing/). The first estimate assumed 500 ms per score (about 0.58 vCPU at
 1,024 MB plus the DynamoDB write). **The reported figure is the measured one:** in Learner Lab
 (2026-12-05, [8](08_cloud_evidence.md)) a warm score took 831-843 ms and an officer review
 update 15 ms, so at 840 ms per score the monthly total is about **US$24.81** (US$297.72 a
@@ -48,13 +54,13 @@ the US$19.14 first estimate.
 
 ### Change from the midterm estimate
 
-| | Midterm (2026-11-04) | Final (2026-12-05) |
-|---|---|---|
-| Link | [estimate 1e824c10…](https://calculator.aws/#/estimate?id=1e824c1048f35dd28db3850e7d57fe6ced01304c) | [estimate 4d0ab7ed…](https://calculator.aws/#/estimate?id=4d0ab7ed6650aa67d861825125a5d6bab6712437) |
-| Lambda requests | 1,000,000 | 2,000,000 (officer review action) |
-| DynamoDB writes / reads | 1,000,000 / 100,000 | 2,000,000 / 1,100,000 |
-| Monthly total | US$8.68 | **US$9.97** (+US$1.29) |
-| Versioned release artifacts in S3 | n/a | a few hundred KB per release, inside the 100 GB already priced |
+| | Midterm (2026-11-04) | GBM design (2026-12-05) | LightGBM measured (2026-12-06) |
+|---|---|---|---|
+| Link | [estimate 1e824c10…](https://calculator.aws/#/estimate?id=1e824c1048f35dd28db3850e7d57fe6ced01304c) | [estimate 4d0ab7ed…](https://calculator.aws/#/estimate?id=4d0ab7ed6650aa67d861825125a5d6bab6712437) | [estimate 11b5cc8e…](https://calculator.aws/#/estimate?id=11b5cc8efcdf8134cce29a68780d9048d471798c) |
+| Lambda requests | 1,000,000 | 2,000,000 (officer review action) | 2,000,000, average 470 ms at 1,024 MB |
+| DynamoDB writes / reads | 1,000,000 / 100,000 | 2,000,000 / 1,100,000 | 2,000,000 / 1,100,000 |
+| Monthly total | US$8.68 | US$9.97 (+US$1.29) | **US$24.81** (+US$14.84 over GBM) |
+| Versioned release artifacts in S3 | n/a | a few hundred KB per release, inside the 100 GB already priced | same |
 
 ## Learner Lab limits and fit
 
