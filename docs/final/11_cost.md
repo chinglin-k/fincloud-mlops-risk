@@ -27,26 +27,24 @@ LightGBM has 658 deeper trees. One score with TreeSHAP takes about **0.25 s on o
 with 1,024 MB. For CPU-bound work the cost per score is roughly the same at any memory
 size; only the duration changes.
 
-| Lambda input | GBM design (calculator) | LightGBM (formula) |
-|---|---|---|
-| Scores | 1,000,000 × 200 ms × 128 MB | 1,000,000 × 500 ms × 1,024 MB = 500,000 GB-s |
-| Officer reviews | 1,000,000 × 200 ms × 128 MB | 1,000,000 × 100 ms × 1,024 MB = 100,000 GB-s |
-| Compute at US$0.0000166667 per GB-s | 0.83 | 10.00 |
-| Requests at US$0.20 per million | 0.40 | 0.40 |
-| **Lambda total** | **1.23** | **10.40** |
-| **Monthly total** (S3, DynamoDB, Athena unchanged) | **9.97** | **19.14** |
+| Lambda input | GBM design (calculator) | LightGBM first estimate | **LightGBM measured (reported figure)** |
+|---|---|---|---|
+| Scores | 1,000,000 × 200 ms × 128 MB | 1,000,000 × 500 ms × 1,024 MB = 500,000 GB-s | 1,000,000 × 840 ms × 1,024 MB = 840,000 GB-s |
+| Officer reviews | 1,000,000 × 200 ms × 128 MB | 1,000,000 × 100 ms × 1,024 MB = 100,000 GB-s | 1,000,000 × 100 ms × 1,024 MB = 100,000 GB-s (measured 15 ms; 100 ms kept as an upper bound) |
+| Compute at US$0.0000166667 per GB-s | 0.83 | 10.00 | 15.67 |
+| Requests at US$0.20 per million | 0.40 | 0.40 | 0.40 |
+| **Lambda total** | **1.23** | **10.40** | **16.07** |
+| **Monthly total** (S3, DynamoDB, Athena unchanged) | **9.97** | 19.14 | **24.81** (12 months **297.72**) |
 
-The LightGBM figure uses AWS's published Lambda prices (https://aws.amazon.com/lambda/pricing/),
-not a new calculator link; the 500 ms per score assumes about 0.58 vCPU at 1,024 MB plus the
-DynamoDB write. The extra ~US$9 per million scores buys +4.2 pp approve recommendations at
+The LightGBM figures use AWS's published Lambda prices (https://aws.amazon.com/lambda/pricing/),
+not a new calculator link. The first estimate assumed 500 ms per score (about 0.58 vCPU at
+1,024 MB plus the DynamoDB write). **The reported figure is the measured one:** in Learner Lab
+(2026-12-05, [8](08_cloud_evidence.md)) a warm score took 831-843 ms and an officer review
+update 15 ms, so at 840 ms per score the monthly total is about **US$24.81** (US$297.72 a
+year). The extra ~US$15 per million scores over GBM buys +4.2 pp approve recommendations at
 almost the same default rate inside the approve band ([13](13_challenger_model.md)).
-
-**Measured in Learner Lab (2026-12-05, [8](08_cloud_evidence.md)):** a warm score took
-831-843 ms, not 500 ms, and an officer review update 15 ms. At 840 ms per score (and the
-100 ms review assumption kept) the compute line becomes 940,000 GB-s = US$15.67, so the
-Lambda line is about US$16.07 and the monthly total about **US$24.81** (US$297.72 a year).
-Keep US$19.14 as the design target only if TreeSHAP is trimmed (for example explaining
-just the enhanced-review cases); otherwise budget the measured figure.
+Trimming TreeSHAP (for example explaining only enhanced-review cases) is the way back toward
+the US$19.14 first estimate.
 
 ### Change from the midterm estimate
 
@@ -62,7 +60,7 @@ just the enhanced-review cases); otherwise budget the measured figure.
 
 | Limit | Learner Lab | This project |
 |---|---|---|
-| Budget | Actual Learner Lab spend for the whole project: **US$7.8** (lab panel after the final run, 2026-12-05); spending the whole lab budget deactivates the account and loses all work | Demo usage is a few hundred requests; the production-scale estimates (US$9.97 / month for GBM, about US$19.14 for LightGBM) are design figures, not lab spend |
+| Budget | Actual Learner Lab spend for the whole project: **US$8.3** (lab panel after the LightGBM deployment, 2026-12-05 22:15 Taiwan time); spending the whole lab budget deactivates the account and loses all work | Demo usage is a few hundred requests; the production-scale estimates (US$9.97 / month for GBM, about US$24.81 for LightGBM as measured) are design figures, not lab spend |
 | Region | Lab region us-east-1 | All resources in us-east-1 |
 | IAM | Cannot create or modify IAM roles or policies; `LabRole` provided | Lambda uses `LabRole`; the release tool creates no roles |
 | Session | Timer per session; resources persist between sessions, credentials expire | Deploy secrets must be refreshed per session; resources are serverless, so nothing idles |

@@ -9,7 +9,7 @@
 | **Solution** | A shareable MLOps template on AWS: UCI 350 credit card default data (CC BY 4.0) in S3 raw/processed/curated layers with tokenized IDs and sensitive attributes kept out of the model; GitHub Actions runs tests → training → drift → fairness → champion/challenger gate; a versioned Lambda release with checked promotion and rollback scores each application, returns a **recommendation with per-case SHAP factors**, and writes a DynamoDB audit record that stays **pending until a credit officer confirms or overrides it**. |
 | **Primary user / decision** | Credit risk **model owner**: decides whether to promote, hold or roll back a model version (see [2](02_user_decision_point.md)). |
 | **Measured results** | Champion LightGBM AUC **0.7824** on **7,500** held-out applicants (previous GBM champion 0.7773; uplift significant, 95% CI [0.0004, 0.0096]); **1,505 / 1,659 (90.7%)** actual defaulters routed to officer review; per-case explanations differ from the global top-3 for **465 / 500 (93.0%)** sampled applicants; **49 / 49** automated tests pass (see [9](09_kpis.md), [13](13_challenger_model.md)). |
-| **Cost** | About **US$19.14 / month** for 1 million LightGBM scores plus officer reviews (us-east-1; GBM design in the Pricing Calculator: US$9.97); actual Learner Lab spend for the whole project **US$7.8** (see [11](11_cost.md)). |
+| **Cost** | About **US$24.81 / month** for 1 million LightGBM scores plus officer reviews (Lambda duration measured in Learner Lab) (us-east-1; GBM design in the Pricing Calculator: US$9.97); actual Learner Lab spend for the whole project **US$8.3** (see [11](11_cost.md)). |
 
 ![Final architecture](img/architecture_final.png)
 
