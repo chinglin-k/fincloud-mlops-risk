@@ -19,6 +19,7 @@ from the GBM run on 2026-12-04 and are labelled as such.
 - Version 3 (GBM champion, 119 s): [watch](https://cdn.jsdelivr.net/gh/chinglin-k/fincloud-mlops-risk@714c48a76c7ffd7b267beec9cae1df9eefbe277a/docs/demo/final_demo_2min.mp4)
 - Version 2 (118 s, no evidence scene): [watch](https://cdn.jsdelivr.net/gh/chinglin-k/fincloud-mlops-risk@de00b467a180b3ef54fd51f2dd6abb9afac4a274/docs/demo/final_demo_2min.mp4)
 - Version 1 (captions only, 115 s): [watch](https://cdn.jsdelivr.net/gh/chinglin-k/fincloud-mlops-risk@d10b71ec2205703190c5cdf6c51b19d8c50a609d/docs/demo/final_demo_2min.mp4)
+- **Live run recording (113.8 s, real terminal commands, 2026-12-17):** [watch](https://cdn.jsdelivr.net/gh/chinglin-k/fincloud-mlops-risk@5b2a62a95bcc837fa57716df3ad63b0fc8141b3c/docs/demo/live_run.mp4) · [docs/demo/live_run.mp4](../demo/live_run.mp4) · [what is live and how it is built](../demo/live/README.md)
 - Midterm MVP video (73 s, synthetic data, historical only): [docs/demo/11501_FinCloud_13_MLOps_Demo.mp4](../demo/11501_FinCloud_13_MLOps_Demo.mp4)
 
 ## How it is made
