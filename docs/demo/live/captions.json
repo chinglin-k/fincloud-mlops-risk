@@ -1,23 +1,155 @@
 {
-  "intro": [["每個指令都在乾淨的雲端主機上實際執行，結果沒有剪接。", "Every command really runs on a fresh cloud machine. No results are edited in."]],
-  "commit": [["從 GitHub main 分支的最新版本開始。", "We start from the latest commit on main."]],
-  "tests": [["先執行 49 項自動測試，全部通過。", "First, the 49 automated tests: all pass."]],
-  "train": [["清理 UCI 資料：3 萬筆、沒有重複與缺漏，違約率 22.1%。", "Clean the UCI data: 30,000 rows, no duplicates or gaps, 22.1% default rate."],
-            ["訓練三個模型：LightGBM 的 AUC 0.7824 最高。", "Train three models: LightGBM has the best AUC, 0.7824."]],
-  "drift": [["資料漂移檢查：每個特徵都正常，不需要重新訓練。", "Drift check: every feature is stable, so no retraining is needed."]],
-  "fairness": [["公平性檢查：年齡組的核准建議率有差距，標記為需要人工核可。", "Fairness check: an approval-rate gap across age bands is flagged for human sign-off."]],
-  "promote": [["冠軍挑戰者閘門：挑戰者 GBM 沒有顯著勝過 LightGBM，", "Champion-challenger gate: the GBM challenger does not beat LightGBM,"],
-              ["所以 LightGBM 繼續擔任冠軍；六道閘門逐項列出結果。", "so LightGBM stays champion. Each of the six gates is listed."]],
-  "score": [["用冠軍模型為範例申請人評分：違約機率 0.7395，建議加強審查。", "Score the sample applicant: PD 0.7395, enhanced review recommended."],
-            ["同時列出前三個風險因子；最後由審查人員做出拒絕決定。", "The top three risk factors are listed; the officer makes the final call: DECLINE."]],
-  "cloud": [["雲端紀錄：2026 年 12 月 5 日，AWS Learner Lab 的 Lambda live 別名指向第 3 版。", "Cloud record, 5 Dec 2026: the Lambda live alias in AWS Learner Lab points to version 3."],
-            ["雲端 Lambda 對同一位申請人算出相同結果：0.7395、建議加強審查。", "Lambda returned the same result for the same applicant: 0.7395, enhanced review."]],
-  "slides": [
-    ["lambda_versions_lgbm.jpg", "Lambda 版本：1 GBM、2 Logistic、3 LightGBM（2026-12-05 畫面）", "Lambda versions 1 GBM, 2 logistic, 3 LightGBM (screen from 5 Dec 2026)"],
-    ["lambda_live_alias_lgbm.jpg", "live 別名指向第 3 版，上一版 GBM 保留作回復用（2026-12-05 畫面）", "live alias on version 3; GBM kept for rollback (screen from 5 Dec 2026)"],
-    ["dynamodb_reviewed_item_lgbm.jpg", "DynamoDB 審查紀錄：REVIEWED，決定 DECLINE（2026-12-05 畫面）", "DynamoDB audit item: REVIEWED, decision DECLINE (screen from 5 Dec 2026)"],
-    ["s3_bucket_layers.jpg", "S3 分層：raw、processed、curated、releases（2026-12-04 畫面）", "S3 layers: raw, processed, curated, releases (screen from 4 Dec 2026)"],
-    ["athena_recent_queries.jpg", "Athena 直接查詢 S3 上的資料（2026-12-04 畫面）", "Athena queries the data in S3 (screen from 4 Dec 2026)"]
+ "intro": [
+  [
+   "這是第十三組信用風險模型的實際操作錄影。",
+   "This is a live run of Group 13's credit risk model."
   ],
-  "end": [["重現方式：在 repo 執行 make demo，說明見 docs/demo/live/README.md。", "Reproduce with make demo; see docs/demo/live/README.md."]]
+  [
+   "畫面上的每個指令，都在一台乾淨的雲端主機上實際執行。",
+   "Every command on screen really runs on a fresh cloud machine."
+  ]
+ ],
+ "commit": [
+  [
+   "首先確認版本：我們用的是 GitHub main 分支的最新一次提交。",
+   "First, the version: we use the latest commit on GitHub main."
+  ]
+ ],
+ "tests": [
+  [
+   "現在執行自動測試，檢查資料處理、評分、閘門與部署工具。",
+   "Now the automated tests check data handling, scoring, gates and release tools."
+  ],
+  [
+   "49 項測試全部通過。",
+   "All 49 tests pass."
+  ]
+ ],
+ "train": [
+  [
+   "接著清理資料：讀入 UCI 的三萬筆信用卡客戶紀錄，",
+   "Next, cleaning: we load 30,000 UCI credit card records,"
+  ],
+  [
+   "確認沒有重複、也沒有缺漏，違約率是 22.1%。",
+   "with no duplicates and no gaps, and a 22.1% default rate."
+  ],
+  [
+   "然後同時訓練三個模型：邏輯迴歸、GBM 與 LightGBM。",
+   "Then we train three models: logistic regression, GBM and LightGBM."
+  ],
+  [
+   "在 7500 位測試申請人上，LightGBM 的 AUC 是 0.7824，表現最好。",
+   "On 7,500 test applicants LightGBM does best, with an AUC of 0.7824."
+  ]
+ ],
+ "drift": [
+  [
+   "現在做資料漂移檢查，比較兩批資料的分布有沒有改變。",
+   "Now the drift check compares the distribution of two data batches."
+  ],
+  [
+   "每個特徵都正常，所以不需要重新訓練。",
+   "Every feature is stable, so no retraining is needed."
+  ]
+ ],
+ "fairness": [
+  [
+   "接著是公平性檢查，看不同性別、年齡層的核准建議率是否差太多。",
+   "Next, fairness: are approval rates too far apart across sex and age bands?"
+  ],
+  [
+   "年齡層的差距超過門檻，系統標記為需要人工核可。",
+   "The age-band gap is over the limit, so it is flagged for human sign-off."
+  ]
+ ],
+ "promote": [
+  [
+   "現在執行升級閘門，決定由哪個模型擔任冠軍。",
+   "Now the promotion gates decide which model is champion."
+  ],
+  [
+   "挑戰者 GBM 沒有顯著勝過目前的冠軍 LightGBM，",
+   "The GBM challenger does not significantly beat LightGBM,"
+  ],
+  [
+   "所以冠軍不變。下面逐項列出六道閘門的結果。",
+   "so the champion stays. The six gate results are listed below."
+  ]
+ ],
+ "score": [
+  [
+   "接下來模擬一筆貸款申請，用冠軍模型評分。",
+   "Next, a sample loan application is scored by the champion."
+  ],
+  [
+   "違約機率是 0.7395，系統只給建議：加強審查，",
+   "PD is 0.7395. The system only recommends: enhanced review,"
+  ],
+  [
+   "並列出三個主要風險因子，例如近期延遲繳款。",
+   "with three main risk factors, such as recent late payments."
+  ],
+  [
+   "最後由審查人員做出決定：拒絕，並留下紀錄。",
+   "The officer makes the final decision, decline, and it is recorded."
+  ]
+ ],
+ "cloud": [
+  [
+   "最後看雲端紀錄。12 月 5 日在 AWS Learner Lab，",
+   "Finally, the cloud record. On 5 December in AWS Learner Lab,"
+  ],
+  [
+   "同一位申請人送到 Lambda 第三版，得到完全相同的結果。",
+   "the same applicant sent to Lambda version 3 got exactly the same result."
+  ]
+ ],
+ "slides_voice": [
+  [
+   "以下是當時的雲端畫面：Lambda 的三個版本、",
+   "Here are the cloud screens from that run: the three Lambda versions,"
+  ],
+  [
+   "指向第三版的 live 別名、DynamoDB 的審查紀錄，",
+   "the live alias on version 3, the DynamoDB review record,"
+  ],
+  [
+   "以及 S3 分層和 Athena 查詢。",
+   "and the S3 layers and Athena queries."
+  ]
+ ],
+ "slides": [
+  [
+   "lambda_versions_lgbm.jpg",
+   "Lambda 版本：1 GBM、2 Logistic、3 LightGBM（2026-12-05 畫面）",
+   "Lambda versions 1 GBM, 2 logistic, 3 LightGBM (screen from 5 Dec 2026)"
+  ],
+  [
+   "lambda_live_alias_lgbm.jpg",
+   "live 別名指向第 3 版，上一版 GBM 保留作回復用（2026-12-05 畫面）",
+   "live alias on version 3; GBM kept for rollback (screen from 5 Dec 2026)"
+  ],
+  [
+   "dynamodb_reviewed_item_lgbm.jpg",
+   "DynamoDB 審查紀錄：REVIEWED，決定 DECLINE（2026-12-05 畫面）",
+   "DynamoDB audit item: REVIEWED, decision DECLINE (screen from 5 Dec 2026)"
+  ],
+  [
+   "s3_bucket_layers.jpg",
+   "S3 分層：raw、processed、curated、releases（2026-12-04 畫面）",
+   "S3 layers: raw, processed, curated, releases (screen from 4 Dec 2026)"
+  ],
+  [
+   "athena_recent_queries.jpg",
+   "Athena 直接查詢 S3 上的資料（2026-12-04 畫面）",
+   "Athena queries the data in S3 (screen from 4 Dec 2026)"
+  ]
+ ],
+ "end": [
+  [
+   "所有結果都可以在 repo 執行 make demo 重現。謝謝觀看。",
+   "Everything can be reproduced with make demo. Thanks for watching."
+  ]
+ ]
 }
