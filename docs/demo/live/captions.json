@@ -107,8 +107,16 @@
  ],
  "slides_voice": [
   [
-   "以下是當時的雲端畫面：Lambda 的三個版本、指向第三版的 live 別名、DynamoDB 的審查紀錄，以及 S3 分層和 Athena 查詢。",
-   ""
+   "以下是當時的雲端畫面：Lambda 的三個版本、",
+   "Here are the cloud screens from that run: the three Lambda versions,"
+  ],
+  [
+   "指向第三版的 live 別名、DynamoDB 的審查紀錄，",
+   "the live alias on version 3, the DynamoDB review record,"
+  ],
+  [
+   "以及 S3 分層和 Athena 查詢。",
+   "and the S3 layers and Athena queries."
   ]
  ],
  "slides": [
