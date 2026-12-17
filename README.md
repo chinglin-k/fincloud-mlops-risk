@@ -8,12 +8,12 @@ FCU 11501 Financial Cloud Practice · Group 13
 
 ## Demo videos
 
-Click a picture to play the video in the browser.
+Click a picture to play the video in the browser (Ctrl+click or middle-click opens it in a new tab; GitHub does not allow links in README files to open a new tab by themselves).
 
-| Narrated walkthrough (119.7 s) | Live run recording (113.8 s) |
+| Narrated walkthrough (119.7 s) | Live run recording (134.5 s) |
 |---|---|
-| [![Narrated demo video](docs/demo/img/thumb_narrated.jpg)](https://cdn.jsdelivr.net/gh/chinglin-k/fincloud-mlops-risk@c2be779fcf852897b0337354a7eedeca455427c7/docs/demo/final_demo_2min.mp4) | [![Live run recording](docs/demo/img/thumb_live_run.jpg)](https://cdn.jsdelivr.net/gh/chinglin-k/fincloud-mlops-risk@5b2a62a95bcc837fa57716df3ad63b0fc8141b3c/docs/demo/live_run.mp4) |
-| Animated architecture, deployment path, gates, fairness, officer review and the LightGBM cloud run, with Traditional Chinese narration and bilingual subtitles. File: [docs/demo/final_demo_2min.mp4](docs/demo/final_demo_2min.mp4) | Real commands on a fresh machine: tests, training, drift, fairness, gates, scoring and officer review, then the recorded Learner Lab evidence. File: [docs/demo/live_run.mp4](docs/demo/live_run.mp4) · [how it was made](docs/demo/live/README.md) |
+| [![Narrated demo video](docs/demo/img/thumb_narrated.jpg)](https://cdn.jsdelivr.net/gh/chinglin-k/fincloud-mlops-risk@c2be779fcf852897b0337354a7eedeca455427c7/docs/demo/final_demo_2min.mp4) | [![Live run recording](docs/demo/img/thumb_live_run.jpg)](https://cdn.jsdelivr.net/gh/chinglin-k/fincloud-mlops-risk@9397e54e0be7041191942a31e9a81c72befd408a/docs/demo/live_run.mp4) |
+| Animated architecture, deployment path, gates, fairness, officer review and the LightGBM cloud run, with Traditional Chinese narration and bilingual subtitles. File: [docs/demo/final_demo_2min.mp4](docs/demo/final_demo_2min.mp4) | Real commands on a fresh machine, narrated step by step: tests, training, drift, fairness, gates, scoring and officer review, then the recorded Learner Lab evidence. Narration, bilingual subtitles, sound effects and animation. File: [docs/demo/live_run.mp4](docs/demo/live_run.mp4) · [how it was made](docs/demo/live/README.md) |
 
 ## Overview
 
