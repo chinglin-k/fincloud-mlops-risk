@@ -5,7 +5,8 @@ FCU 11501 Financial Cloud Practice · Group 13
 **Final report:** [docs/final/README.md](docs/final/README.md) (12-item checklist with evidence) ·
 **Champion model:** [LightGBM on behavioural features](docs/final/13_challenger_model.md) ·
 **Template guide:** [docs/final/TEMPLATE.md](docs/final/TEMPLATE.md) ·
-**Demo video (119.7 s, narrated, LightGBM cloud run):** [watch in the browser](https://cdn.jsdelivr.net/gh/chinglin-k/fincloud-mlops-risk@c2be779fcf852897b0337354a7eedeca455427c7/docs/demo/final_demo_2min.mp4)
+**Demo video (119.7 s, narrated, LightGBM cloud run):** [watch in the browser](https://cdn.jsdelivr.net/gh/chinglin-k/fincloud-mlops-risk@c2be779fcf852897b0337354a7eedeca455427c7/docs/demo/final_demo_2min.mp4) ·
+**Live run recording (114 s, real commands):** [watch in the browser](https://cdn.jsdelivr.net/gh/chinglin-k/fincloud-mlops-risk@5b2a62a95bcc837fa57716df3ad63b0fc8141b3c/docs/demo/live_run.mp4) ([how it was made](docs/demo/live/README.md))
 
 Train locally, publish the model to S3, score with AWS Lambda, and record each
 score in DynamoDB. The current champion is **LightGBM on 61 behavioural features**
